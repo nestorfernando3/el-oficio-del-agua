@@ -1,0 +1,15 @@
+# Licencia de Recursos Artísticos, 3D, Narrativa y Música (`CC BY-SA 4.0`)
+
+Todos los recursos originales creados para **Macondo · El oficio del agua** —incluyendo textos narrativos, diálogos, scripts y modelos 3D procedurales en `blender_lib/` y `modelos/glb/`, ilustraciones y estampas WebP en `assets/art/`, mapas PBR generados en `assets/pbr/`, pistas musicales en `assets/audio/` y capturas documentales en `docs/capturas/`— se publican bajo la licencia:
+
+**Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)**
+Texto legal completo: https://creativecommons.org/licenses/by-sa/4.0/legalcode
+
+## Resumen de términos
+- **Compartir:** puedes copiar y redistribuir el material en cualquier medio o formato.
+- **Adaptar:** puedes remezclar, transformar y construir a partir del material para cualquier propósito, incluso comercial.
+- **Atribución (`BY`):** debes dar crédito adecuado al proyecto *Macondo · El oficio del agua* (Néstor De León y colaboradores), proporcionar un enlace a la licencia e indicar si se realizaron cambios.
+- **Compartir Igual (`SA`):** si remezclas, transformas o creas a partir del material, debes distribuir tus contribuciones bajo la misma licencia `CC BY-SA 4.0`.
+
+## Excepciones de terceros
+Los activos fotográficos base, tipografías y librerías de terceros conservan sus propias licencias compatibles (`CC0`, `OFL-1.1`, `MIT`) detalladas en [CREDITS.md](CREDITS.md).

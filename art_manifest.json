@@ -1,0 +1,134 @@
+{
+  "mapa_macondo": {
+    "path": "assets/art/mapa_macondo.webp",
+    "width": 1200,
+    "height": 1100,
+    "bytes": 228552
+  },
+  "sonido_lavanderas": {
+    "path": "assets/art/sonido_lavanderas.webp",
+    "width": 640,
+    "height": 400,
+    "bytes": 90926
+  },
+  "sonido_begonias": {
+    "path": "assets/art/sonido_begonias.webp",
+    "width": 640,
+    "height": 400,
+    "bytes": 85714
+  },
+  "sonido_plateria": {
+    "path": "assets/art/sonido_plateria.webp",
+    "width": 640,
+    "height": 400,
+    "bytes": 74156
+  },
+  "sonido_tendedero": {
+    "path": "assets/art/sonido_tendedero.webp",
+    "width": 640,
+    "height": 400,
+    "bytes": 74712
+  },
+  "sonido_hielo": {
+    "path": "assets/art/sonido_hielo.webp",
+    "width": 640,
+    "height": 400,
+    "bytes": 73508
+  },
+  "afuera_campanario": {
+    "path": "assets/art/afuera_campanario.webp",
+    "width": 640,
+    "height": 400,
+    "bytes": 69144
+  },
+  "afuera_alfareros": {
+    "path": "assets/art/afuera_alfareros.webp",
+    "width": 640,
+    "height": 400,
+    "bytes": 91866
+  },
+  "afuera_embarcadero": {
+    "path": "assets/art/afuera_embarcadero.webp",
+    "width": 640,
+    "height": 400,
+    "bytes": 82760
+  },
+  "afuera_mercado": {
+    "path": "assets/art/afuera_mercado.webp",
+    "width": 640,
+    "height": 400,
+    "bytes": 98664
+  },
+  "fin_lluvia": {
+    "path": "assets/art/fin_lluvia.webp",
+    "width": 960,
+    "height": 540,
+    "bytes": 175654
+  },
+  "fin_rio": {
+    "path": "assets/art/fin_rio.webp",
+    "width": 960,
+    "height": 540,
+    "bytes": 160358
+  },
+  "fin_memoria": {
+    "path": "assets/art/fin_memoria.webp",
+    "width": 960,
+    "height": 540,
+    "bytes": 211624
+  },
+  "recuerdo_cafe": {
+    "path": "assets/art/recuerdo_cafe.webp",
+    "width": 480,
+    "height": 320,
+    "bytes": 50782
+  },
+  "recuerdo_madre": {
+    "path": "assets/art/recuerdo_madre.webp",
+    "width": 480,
+    "height": 320,
+    "bytes": 53310
+  },
+  "recuerdo_zinc": {
+    "path": "assets/art/recuerdo_zinc.webp",
+    "width": 480,
+    "height": 320,
+    "bytes": 62452
+  },
+  "recuerdo_nombre": {
+    "path": "assets/art/recuerdo_nombre.webp",
+    "width": 480,
+    "height": 320,
+    "bytes": 61138
+  },
+  "carta_gota": {
+    "path": "assets/art/carta_gota.webp",
+    "width": 256,
+    "height": 256,
+    "bytes": 14034
+  },
+  "carta_ola": {
+    "path": "assets/art/carta_ola.webp",
+    "width": 256,
+    "height": 256,
+    "bytes": 8830
+  },
+  "carta_luna": {
+    "path": "assets/art/carta_luna.webp",
+    "width": 256,
+    "height": 256,
+    "bytes": 10668
+  },
+  "baldosas_hidraulicas": {
+    "path": "assets/textures/baldosas_hidraulicas.webp",
+    "width": 512,
+    "height": 512,
+    "bytes": 81680
+  },
+  "tapete_caribeno": {
+    "path": "assets/textures/tapete_caribeno.webp",
+    "width": 512,
+    "height": 512,
+    "bytes": 121890
+  }
+}

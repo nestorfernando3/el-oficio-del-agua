@@ -1,0 +1,382 @@
+{
+  "schema_version": 1,
+  "library": "arquitectura",
+  "project": "oficio-del-agua",
+  "art_direction_ref": "Direccion.md",
+  "coordinate_system": {
+    "units": "meters",
+    "blender_up": "+Z",
+    "blender_front": "-Y",
+    "gltf_up": "+Y",
+    "gltf_front": "+Z",
+    "transform": "(x, y, z)_BL -> (x, z, -y)_glTF",
+    "base_grounded_at_y": 0.0
+  },
+  "reference_scales_m": {
+    "player_height_with_hat": 1.84,
+    "house_collision_footprint": [6.35, 4.65],
+    "house_camera_clearance_h": 4.95,
+    "bridge_span_z": 9.6,
+    "bridge_walkable_half_width_x": 1.08,
+    "bridge_player_deck_y": 0.135,
+    "river_water_y": -0.14,
+    "well_collision_footprint": [2.0, 2.0],
+    "well_camera_clearance_h": 3.48
+  },
+  "palette_srgb": {
+    "estuco_marfil": "#FFEBC2",
+    "estuco_arena": "#E6AC64",
+    "estuco_crema_calida": "#FFE3B4",
+    "estuco_durazno": "#F5D0A2",
+    "estuco_bahareque": "#D9AE73",
+    "barro_cocido": "#B85232",
+    "zocalo_terracota": "#983826",
+    "zocalo_rosa_caribe": "#B44A3E",
+    "azul_verdoso": "#14605D",
+    "azul_petroleo": "#20677B",
+    "verde_palma_carpinteria": "#2E6D4E",
+    "teja_clara": "#CF7A3C",
+    "teja_media": "#B24A26",
+    "teja_oscura": "#8C3A20",
+    "paja_palma": "#C29B56",
+    "paja_palma_sombra": "#9C783D",
+    "madera_cedro": "#68391F",
+    "madera_clara": "#B5793E",
+    "madera_miel": "#CC9152",
+    "madera_oscura": "#452719",
+    "abrazadera_arena": "#E1AD65",
+    "ladrillo_claro": "#D6894A",
+    "ladrillo_cocido": "#B45934",
+    "piedra_canto": "#D9CEB8",
+    "piedra_rio_oscura": "#9B968A",
+    "sombra_interior": "#2E1E1D",
+    "bronce_dorado": "#D69C2E",
+    "oro_vivo": "#FFBB14",
+    "hierro_forjado": "#2C292A",
+    "cuero_curtido": "#8E4B28",
+    "cuerda_fique": "#C9A875",
+    "tela_marfil": "#F9EBD0",
+    "tela_ambar": "#EEB447",
+    "tela_turquesa": "#3F9992",
+    "tela_roja_mercado": "#BC4325",
+    "agua_pozo": "#104F4D",
+    "vidrio_farol_ambar": "#FFD46B",
+    "tierra_maceta": "#4E3222",
+    "fruta_naranja": "#EB8B22",
+    "fruta_mango": "#D6491E",
+    "fruta_limon": "#829A22",
+    "cesto_mimbre": "#C89754",
+    "jabon_crema": "#F2DFBA",
+    "plata_taller": "#C8CDD2"
+  },
+  "assets": [
+    {
+      "asset_id": "casa_caribena_rio",
+      "category": "casas",
+      "title": "Casa caribeña · Familia El Río (marfil y azul verdoso)",
+      "facing_axis": "+Z",
+      "target_bbox_m": [7.5, 4.88, 7.25],
+      "tri_budget": [1400, 4200],
+      "game_mapping": {
+        "entity": "house(x, z, a)",
+        "family": "Turquesa · El río (houses[i], i % 3 === 0)",
+        "collision_footprint_m": [6.35, 4.65],
+        "door_offsets_gltf": [[0.0, 0.0, 2.30], [0.0, 0.0, -2.30]],
+        "entrance_halo_z_offsets": [2.79, -2.79],
+        "placement_y_offset_m": 0.0
+      }
+    },
+    {
+      "asset_id": "casa_caribena_horas",
+      "category": "casas",
+      "title": "Casa caribeña · Familia Las Horas (arena, barro y montante calado)",
+      "facing_axis": "+Z",
+      "target_bbox_m": [7.5, 4.90, 7.25],
+      "tri_budget": [1400, 4200],
+      "game_mapping": {
+        "entity": "house(x, z, a)",
+        "family": "Ámbar · Las horas (houses[i], i % 3 === 1)",
+        "collision_footprint_m": [6.35, 4.65],
+        "door_offsets_gltf": [[0.0, 0.0, 2.30], [0.0, 0.0, -2.30]],
+        "entrance_halo_z_offsets": [2.79, -2.79],
+        "placement_y_offset_m": 0.0
+      }
+    },
+    {
+      "asset_id": "casa_caribena_primavera",
+      "category": "casas",
+      "title": "Casa caribeña · Familia La Primavera (crema, zócalo rosa y cenefa festoneada)",
+      "facing_axis": "+Z",
+      "target_bbox_m": [7.5, 4.88, 7.25],
+      "tri_budget": [1400, 4400],
+      "game_mapping": {
+        "entity": "house(x, z, a)",
+        "family": "Rosa · La primavera (houses[i], i % 3 === 2)",
+        "collision_footprint_m": [6.35, 4.65],
+        "door_offsets_gltf": [[0.0, 0.0, 2.30], [0.0, 0.0, -2.30]],
+        "entrance_halo_z_offsets": [2.79, -2.79],
+        "placement_y_offset_m": 0.0
+      }
+    },
+    {
+      "asset_id": "casa_bahareque_solar",
+      "category": "casas",
+      "title": "Casa vernácula de bahareque, horcones y cubierta de palma/caña",
+      "facing_axis": "+Z",
+      "target_bbox_m": [7.4, 4.80, 7.15],
+      "tri_budget": [1100, 3800],
+      "game_mapping": {
+        "entity": "house(x, z, a)",
+        "family": "Afueras y ribera (tierra y caña · Direccion.md)",
+        "collision_footprint_m": [6.35, 4.65],
+        "door_offsets_gltf": [[0.0, 0.0, 2.30], [0.0, 0.0, -2.30]],
+        "entrance_halo_z_offsets": [2.79, -2.79],
+        "placement_y_offset_m": 0.0
+      }
+    },
+    {
+      "asset_id": "campanario_macondo",
+      "category": "casas",
+      "title": "El campanario de Macondo con espadaña abierta y campana de bronce",
+      "facing_axis": "+Z",
+      "target_bbox_m": [5.7, 13.0, 5.7],
+      "tri_budget": [900, 3200],
+      "game_mapping": {
+        "entity": "outskirts[0] · El campanario",
+        "world_position": [0.0, 0.0, -52.0],
+        "collision_footprint_m": [4.6, 4.6],
+        "placement_y_offset_m": 0.0
+      }
+    },
+    {
+      "asset_id": "puente_tablones_macondo",
+      "category": "puentes",
+      "title": "Puente caribeño de tablones sobre pilares con tajamares y arcos rebajados",
+      "facing_axis": "+Z",
+      "target_bbox_m": [3.4, 1.65, 9.6],
+      "tri_budget": [1200, 3800],
+      "game_mapping": {
+        "entity": "bridges ([0, -43, 43], z=21)",
+        "world_positions": [[0.0, -0.42, 21.0], [-43.0, -0.42, 21.0], [43.0, -0.42, 21.0]],
+        "span_axis": "Z",
+        "deck_surface_y_m": 0.555,
+        "placement_y_offset_m": -0.42,
+        "walkable_clear_width_m": 2.68
+      }
+    },
+    {
+      "asset_id": "puente_arco_mamposteria",
+      "category": "puentes",
+      "title": "Puente colonial de arco en mampostería, dovelas y calzada de madera",
+      "facing_axis": "+Z",
+      "target_bbox_m": [3.5, 1.55, 9.6],
+      "tri_budget": [1000, 3400],
+      "game_mapping": {
+        "entity": "bridges (variante hero para cruce central x=0, z=21)",
+        "world_positions": [[0.0, -0.42, 21.0]],
+        "span_axis": "Z",
+        "deck_surface_y_m": 0.555,
+        "placement_y_offset_m": -0.42,
+        "walkable_clear_width_m": 2.66
+      }
+    },
+    {
+      "asset_id": "pozo_plaza_macondo",
+      "category": "pozo",
+      "title": "Pozo de la plaza con brocal de mampostería, horcones, torno, balde y techo de teja",
+      "facing_axis": "+Z",
+      "target_bbox_m": [2.85, 3.35, 2.45],
+      "tri_budget": [1200, 3800],
+      "game_mapping": {
+        "entity": "sites[0] · El pozo",
+        "world_position": [0.0, 0.0, 0.0],
+        "collision_footprint_m": [2.0, 2.0],
+        "camera_clearance_h_m": 3.48,
+        "placement_y_offset_m": 0.0
+      }
+    },
+    {
+      "asset_id": "tinaja_barro",
+      "category": "utileria",
+      "title": "Tinaja de barro cocido con collarín, asas y aro de apoyo",
+      "facing_axis": "+Z",
+      "target_bbox_m": [0.76, 0.88, 0.76],
+      "tri_budget": [250, 1200],
+      "game_mapping": {
+        "entity": "outskirts[1] · Los alfareros (hilera de vasijas en z=2) y patios",
+        "world_zone": "Los alfareros (-43, 2) y corredores",
+        "placement_y_offset_m": 0.0
+      }
+    },
+    {
+      "asset_id": "maceta_terracota_begonia",
+      "category": "utileria",
+      "title": "Maceta de terracota con plato recoge-gotas para begonias y porches",
+      "facing_axis": "+Z",
+      "target_bbox_m": [0.68, 0.52, 0.68],
+      "tri_budget": [220, 1100],
+      "game_mapping": {
+        "entity": "sites[2] · Las begonias (10, 5) y pot(x, z) en porches",
+        "world_zone": "Las begonias y esquinas de corredores",
+        "placement_y_offset_m": 0.0
+      }
+    },
+    {
+      "asset_id": "banca_plaza_caribena",
+      "category": "utileria",
+      "title": "Banca caribeña de listones de cedro y costados moldurados",
+      "facing_axis": "+Z",
+      "target_bbox_m": [1.80, 0.86, 0.64],
+      "tri_budget": [250, 1200],
+      "game_mapping": {
+        "entity": "Utilería de plaza bajo el flamboyán y corredores",
+        "world_zone": "Plaza central y aleros de casas",
+        "placement_y_offset_m": 0.0
+      }
+    },
+    {
+      "asset_id": "taburete_costeno",
+      "category": "utileria",
+      "title": "Taburete costeño de madera torneada y cuero curtido con tachuelas",
+      "facing_axis": "+Z",
+      "target_bbox_m": [0.54, 0.88, 0.56],
+      "tri_budget": [220, 1200],
+      "game_mapping": {
+        "entity": "Utilería doméstica de corredores y platería",
+        "world_zone": "Porches de casas y La platería (-10, -6)",
+        "placement_y_offset_m": 0.0
+      }
+    },
+    {
+      "asset_id": "farol_caribeno",
+      "category": "utileria",
+      "title": "Poste con farol colonial de hierro forjado y vidrio ámbar",
+      "facing_axis": "+Z",
+      "target_bbox_m": [0.55, 3.12, 0.86],
+      "tri_budget": [300, 1400],
+      "game_mapping": {
+        "entity": "Alumbrado de plaza, cabeceras de puentes y esquinas",
+        "world_zone": "Plaza central y cruces",
+        "placement_y_offset_m": 0.0
+      }
+    },
+    {
+      "asset_id": "lavadero_batea",
+      "category": "utileria",
+      "title": "Batea lavadero de cedro ahuecado sobre caballete con tabla acanalada y totuma",
+      "facing_axis": "+Z",
+      "target_bbox_m": [1.38, 0.90, 0.76],
+      "tri_budget": [280, 1400],
+      "game_mapping": {
+        "entity": "sites[1] · Las lavanderas (-10, 14)",
+        "world_zone": "Las lavanderas y patios traseros",
+        "placement_y_offset_m": 0.0
+      }
+    },
+    {
+      "asset_id": "tendedero_caribeno",
+      "category": "utileria",
+      "title": "Tendedero de horquetas de madera, cuerda y sábanas al viento",
+      "facing_axis": "+Z",
+      "target_bbox_m": [4.05, 2.42, 0.56],
+      "tri_budget": [350, 1800],
+      "game_mapping": {
+        "entity": "sites[1] · Las lavanderas (-10, 14) y sites[4] · El tendedero (15, -10)",
+        "collision_footprint_m": [4.0, 0.28],
+        "placement_y_offset_m": 0.0
+      }
+    },
+    {
+      "asset_id": "mesa_oficio_caribena",
+      "category": "utileria",
+      "title": "Mesa robusta de oficio en cedro con travesaño y útiles de platería",
+      "facing_axis": "+Z",
+      "target_bbox_m": [2.60, 1.08, 1.18],
+      "tri_budget": [240, 1200],
+      "game_mapping": {
+        "entity": "sites[3] · La platería (-10, -6) y sites[5] · La feria del hielo (0, -21)",
+        "collision_footprint_m": [2.8, 1.3],
+        "placement_y_offset_m": 0.0
+      }
+    },
+    {
+      "asset_id": "caja_cedro_oficio",
+      "category": "utileria",
+      "title": "Caja de cedro listonada con herrajes de bronce y tapa entornada",
+      "facing_axis": "+Z",
+      "target_bbox_m": [0.92, 0.62, 0.64],
+      "tri_budget": [180, 1000],
+      "game_mapping": {
+        "entity": "sites[5] · La feria del hielo (caja de cedro de Jacinta), mercado y embarcadero",
+        "world_zone": "La feria del hielo, El mercado y El embarcadero",
+        "placement_y_offset_m": 0.0
+      }
+    },
+    {
+      "asset_id": "cesto_palma_frutas",
+      "category": "utileria",
+      "title": "Canasto tejido de palma con asas y frutas tropicales",
+      "facing_axis": "+Z",
+      "target_bbox_m": [0.62, 0.50, 0.62],
+      "tri_budget": [300, 1500],
+      "game_mapping": {
+        "entity": "outskirts[3] · El mercado (0, 47) y porches domésticos",
+        "world_zone": "El mercado y solares",
+        "placement_y_offset_m": 0.0
+      }
+    },
+    {
+      "asset_id": "cerca_madera_caribena",
+      "category": "utileria",
+      "title": "Tramo modular de cerca caribeña de estacas labradas (3.0 m)",
+      "facing_axis": "+Z",
+      "target_bbox_m": [3.08, 1.06, 0.24],
+      "tri_budget": [220, 1200],
+      "game_mapping": {
+        "entity": "Jardineras de x=±15 (game.js), Las begonias y linderos de solares",
+        "modular_length_m": 3.0,
+        "placement_y_offset_m": 0.0
+      }
+    },
+    {
+      "asset_id": "puesto_mercado_caribeno",
+      "category": "utileria",
+      "title": "Puesto de mercado caribeño con toldo bicolor festoneado y mostrador de frutas",
+      "facing_axis": "+Z",
+      "target_bbox_m": [3.85, 3.08, 4.65],
+      "tri_budget": [700, 2600],
+      "game_mapping": {
+        "entity": "outskirts[3] · El mercado (x=±4.6, z∈[41.2, 47, 52.8])",
+        "collision_footprint_m": [2.5, 4.6],
+        "awning_swap_material": "mat_tela_roja_mercado -> #14605D para puestos del costado este",
+        "placement_y_offset_m": 0.0
+      }
+    },
+    {
+      "asset_id": "horno_alfarero",
+      "category": "utileria",
+      "title": "Horno abovedado de alfarero en ladrillo cocido con boca en arco y chimenea",
+      "facing_axis": "+Z",
+      "target_bbox_m": [2.98, 3.35, 3.12],
+      "tri_budget": [450, 1800],
+      "game_mapping": {
+        "entity": "outskirts[1] · Los alfareros (x∈[-48, -43, -38], z=-4)",
+        "collision_footprint_m": [3.0, 3.0],
+        "placement_y_offset_m": 0.0
+      }
+    },
+    {
+      "asset_id": "canoa_ribera",
+      "category": "utileria",
+      "title": "Canoa tradicional de ribera tallada en madera con bancadas y remo",
+      "facing_axis": "+Z",
+      "target_bbox_m": [1.22, 0.64, 4.42],
+      "tri_budget": [450, 1800],
+      "game_mapping": {
+        "entity": "outskirts[2] · El embarcadero (x∈[39, 47], z∈[19, 23])",
+        "world_zone": "Ribera oriental del río",
+        "placement_y_offset_m": -0.14
+      }
+    }
+  ]
+}

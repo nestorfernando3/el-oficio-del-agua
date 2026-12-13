@@ -1,0 +1,42 @@
+# Macondo · El oficio del agua
+
+Abre [Macondo.html](Macondo.html) en un navegador de escritorio con WebGL 2. Todos los modelos 3D, las texturas PBR, las ilustraciones, las fuentes tipográficas y la banda sonora original están integrados en ese único archivo: puedes jugar completamente sin conexión. La opción **Remar en el río** abre una práctica libre desde la portada.
+
+## Los habitantes
+
+Abre **Rostros de Macondo** en la portada para ver los ocho retratos en 3D. Durante la partida, abre el cuaderno con **J** y elige **Ver habitantes en 3D**. Usa las flechas para cambiar de personaje y arrastra o pulsa **Q** y **F** para girarlo. Alterna entre **Cuerpo entero** y **Acercar**. Pulsa **Esc** para volver.
+
+Al empezar cada una de las cinco pruebas del pueblo verás el retrato de la persona que te habla. En las calles, plazas y mercados también te cruzarás con vecinos paseando que reaccionan cuando te acercas o llamas a la memoria.
+
+## El pueblo
+
+Cruza el puente. Al llegar a la orilla, gira a la izquierda y sigue el rastro de mariposas doradas hasta las sábanas de Elena. Acércate y pulsa **E**. Puedes buscar los otros cuatro sonidos en cualquier orden. Si quieres orientarte en la plaza, pulsa **Espacio** o **V** para lanzar **Llamar la memoria**: una onda dorada recorrerá el suelo y las mariposas girarán hacia tu objetivo actual.
+
+| Acción | Control |
+|---|---|
+| Caminar y correr | WASD o flechas · Mayús para correr |
+| Mirar alrededor y acercar cámara | Arrastra o usa Q y F · Rueda del ratón · R para mirar al norte |
+| Entrar, escuchar e interactuar | E o el botón en pantalla |
+| Llamar la memoria (onda dorada en el pueblo) | Espacio o V |
+| Elegir destino, estampas y recompensas | J o el cuaderno |
+| Mapa cartográfico y rastro de luz | M para el mapa · G para el rastro |
+| Salir de la casa, cerrar una prueba o pausar | Esc |
+| Dirigir la canoa | A y D o flechas laterales |
+| Acelerar y frenar | W y S o flechas verticales |
+| Cambiar la marea en los relojes del patio | E |
+
+Las casas con la misma luz comparten un encanto: **Casa del río** (turquesa), **Casa de las horas** (ámbar) y **Casa de la primavera** (rosa). Resuelve al menos uno junto con los cinco sonidos para desbloquear el viaje en canoa; los otros dos conceden ventajas adicionales durante la travesía. En la platería puedes ralentizar el ritmo y en la feria del hielo puedes ver las notas por escrito.
+
+El cuaderno organiza los destinos en **Sonidos**, **Encantos**, **Afueras** y **Ciénaga**, y reúne las **Estampas de la memoria** (las nueve postales ilustradas de los sonidos y parajes que vas descubriendo). En el mapa ilustrado puedes pulsar cualquier destino para fijar la ruta, y alternar entre cuaderno y mapa con **J** y **M**.
+
+## La ciénaga y el patio
+
+Cuando estés listo, ve al embarcadero oriental. Durante los tres tramos (*El paso de los lirios*, *La vuelta del olvido* y *El cielo sumergido*), las cruces rojas señalan rocas y los arcos dorados guardan luces. Completa la cuota y llega a la orilla con la canoa a flote. Si pierdes, puedes reintentar solo ese tramo o activar la travesía fácil.
+
+Al terminar los tres tramos, regresa al pozo de la plaza para bajar al **Patio de las mareas**. Pisa cada reloj dorado y pulsa **E** para alternar los caminos turquesa y violeta mientras recoges los cuatro recuerdos ilustrados y abres el arco de coral del norte. Al volver al pozo podrás elegir el destino de los nombres del pueblo (con un tercer desenlace secreto si completaste los tres encantos y los cuatro relatos de las afueras). Después del epílogo puedes seguir explorando y regresar al pozo para descubrir los otros finales ilustrados.
+
+## Sonido, calidad gráfica y guardado
+
+El icono de altavoz en la esquina superior activa o silencia la banda sonora caribeña original y el paisaje sonoro espacial del río, las aves y los oficios. En el menú de pausa (**Esc**) puedes cambiar la **Calidad visual** entre **Alta** (mapeo fílmico y resplandor HDR) y **Estándar** (rendimiento ligero en equipos modestos), volver al puente o iniciar una partida nueva con confirmación.
+
+El juego guarda automáticamente en el navegador la posición exterior, los sonidos, los encantos, los relatos, los tramos superados y el desenlace. Usa el mismo navegador y conserva `Macondo.html` en la misma ruta para mantener tu progreso.

@@ -1,0 +1,14 @@
+node_modules/
+*.blend
+*.blend1
+blender-preview/
+.local/
+.qa_out/
+dist/
+Macondo.html
+*.epub
+*.zip
+.DS_Store
+__pycache__/
+*.pyc
+tmp/

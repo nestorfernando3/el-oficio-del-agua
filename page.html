@@ -1,0 +1,49 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 56'%3E%3Cpath fill='%23ffbb14' d='M38 29C21 3 3 2 4 9c1 10 5 21 19 21C8 38 25 59 38 35L40 29L34 14L40 23L46 14L42 29Q59 4 75 6Q74 27 57 30C72 38 55 59 42 35Z'/%3E%3C/svg%3E">
+<title>Macondo · El oficio del agua</title>
+<style>/*MENUS*/</style><body>
+<section id="cover" aria-labelledby="titulo">
+<div class="opening">
+<div class="title-group"><div class="masthead">
+<h1 id="titulo">Macondo</h1>
+<svg class="emblem" aria-hidden="true" viewBox="0 0 80 56"><path d="M38 29C21 3 3 2 4 9c1 10 5 21 19 21C8 38 25 59 38 35L40 29L34 14L40 23L46 14L42 29Q59 4 75 6Q74 27 57 30C72 38 55 59 42 35Z"/><path class="vein" d="M39 30 8 12m20 12-9-13m9 13-11-1m25 7 29-18M51 24l10-14M51 24l12-2M34 34 20 44m25-10 13 10"/></svg>
+<p class="subtitle">El oficio del agua</p>
+</div>
+<p id="intro"></p></div>
+<div class="entry">
+<button id="start" class="primary"><span>Empezar</span><svg aria-hidden="true" viewBox="0 0 32 20"><path d="M1 10h29m-9-8 9 8-9 8"/></svg></button>
+<button id="practice"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 11q10 3 20 0l-4 6H6zM4 20q4-2 8 0t8 0M7 15l11-12m-4 4 3 1 4-6-5 1-2 4"/></svg>Remar en el río</button>
+<button id="rostros"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="9" r="4"/><path d="M5 20c1-8 13-8 14 0M2 7V2h5m10 0h5v5M2 17v5h5m10 0h5v-5"/></svg>Rostros de Macondo</button>
+<button id="cronica"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 4h14v16H5zM9 8h6M9 12h6M9 16h4"/></svg>Crónica de épocas</button>
+</div>
+</div>
+<div class="signature">Una aventura en tres actos <i></i> Un jugador</div>
+</section>
+<div id="hud" hidden>
+<header>Macondo<small>El oficio del agua</small></header>
+<nav aria-label="Menú del juego"><button hidden id="exit">Salir</button>
+<button id="book" title="Cuaderno (J)" aria-label="Cuaderno"><svg viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v15q5-2 10 1 5-3 10-1V5q-5-2-10 1v15M6 9l3 1m-3 3 3 1m6-4 3-1m-3 5 3-1"/></svg></button>
+<button id="mapBtn" aria-label="Mapa" title="Mapa (M)"><svg viewBox="0 0 24 24"><path d="M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3zM9 2v17m6-14v17"/></svg></button><button id="sound" title="Sonido" aria-label="Sonido" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M3 10h4l6-6v16l-6-6H3z"/><path class="waves" d="M16 8q4 4 0 8m3-11q7 7 0 14"/><path class="mute" d="M16 9l6 6m0-6-6 6"/></svg></button><button id="helpBtn" title="Pausa (Esc)" aria-label="Pausa"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="3"/></svg></button></nav>
+<footer><div class="eyebrow" id="chapter"></div><div><span id="task"></span><span id="count"></span></div><div id="guide"><span id="arrow">↑</span><span id="target"></span></div></footer>
+<aside></aside><div id="course" hidden><i id="progress"></i><span id="health"></span></div>
+<div id="pad"><span></span><button data-key="w" aria-label="Avanzar">↑</button><span></span><button data-key="a" aria-label="Izquierda">←</button><button data-key="s" aria-label="Retroceder">↓</button><button data-key="d" aria-label="Derecha">→</button></div>
+<button id="action" hidden></button><div id="text" hidden role="status"></div><div id="vision" hidden aria-live="polite"></div>
+</div>
+<section hidden id="reparto" aria-labelledby="nombre">
+<button id="cerrarReparto">Volver al cuaderno</button>
+<div class="portrait-copy">
+<h2 id="nombre" aria-live="polite"></h2><small></small><p></p>
+<div class="pager"><button aria-label="Anterior" id="anterior"><svg viewBox="0 0 24 24"><path d="M21 12H3m8-8-8 8 8 8"/></svg></button>
+<button id="siguiente" aria-label="Siguiente"><svg viewBox="0 0 24 24"><path d="M3 12h18m-8-8 8 8-8 8"/></svg></button>
+<button id="detalle">Cuerpo entero</button></div>
+<span class="drag-note">Arrastra o usa Q y F para girar</span></div></section>
+<section id="panel" hidden role="dialog" aria-modal="true" aria-labelledby="panel-title" tabindex="-1">
+<article>
+<button id="close" aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></svg></button>
+<div id="map"><h2>Mapa del pueblo</h2>
+<div class="spread"><div><canvas id="atlas" width="1200" height="1100" role="img" aria-label="Plano del pueblo. La flecha marca tu posición y el rombo dorado, tu destino."></canvas>
+<div class="legend"><span>Río</span><span>Horas</span><span>Primavera</span></div>
+<p class="note">La flecha indica tu posición y el rombo dorado, tu destino. Las estrellas señalan las casas con un encanto resuelto.</p></div>
+<div><h3>Elige un destino</h3><div id="places"></div></div></div></div>
+<div id="journal"></div><div id="help"></div><div id="story"></div><div id="trial"></div><div id="chronicle"></div>
+</article></section><script>/*GAME*/</script></body></html>

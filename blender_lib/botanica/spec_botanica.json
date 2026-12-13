@@ -1,0 +1,576 @@
+{
+  "schema_version": 1,
+  "library": "botanica",
+  "project": "oficio-del-agua",
+  "art_direction": "Una estampa caribeña tallada en madera (Direccion.md): siluetas orgánicas legibles desde la altura de una garza, hojas plegadas con nervadura y cortes naturales, copas en sombrilla estratificadas y cantos de río claros en marfil #FFEBC2.",
+  "units": "meters",
+  "coordinate_convention": {
+    "blender_up": "+Z",
+    "blender_forward": "-Y",
+    "gltf_up": "+Y",
+    "gltf_forward": "+Z",
+    "ground_plane_blender_z": 0.0,
+    "ground_plane_gltf_y": 0.0
+  },
+  "palette_reference": {
+    "marfil_canto": "#FFEBC2",
+    "arena": "#E6AC64",
+    "barro_cocido": "#B85232",
+    "agua_carpinteria": "#14605D",
+    "madera": "#68391F",
+    "flamboyan_rojo": "#E6471E",
+    "flamboyan_llama": "#F86C1B",
+    "flamboyan_carmesi": "#B52B16",
+    "palma_tronco": "#B4A386",
+    "palma_anillo": "#785D43",
+    "follaje_oscuro": "#215D31",
+    "follaje_medio": "#48812A",
+    "follaje_sol": "#7E9C25",
+    "canto_caliza": "#DED5B8",
+    "canto_rio": "#A9AAA0"
+  },
+  "materials": {
+    "palm_bark_base": {
+      "hex": "#7D664B",
+      "roughness": 0.94,
+      "metallic": 0.0,
+      "specular": 0.18,
+      "double_sided": false
+    },
+    "palm_bark_trunk": {
+      "hex": "#B4A386",
+      "roughness": 0.88,
+      "metallic": 0.0,
+      "specular": 0.22,
+      "double_sided": false
+    },
+    "palm_bark_ring": {
+      "hex": "#785D43",
+      "roughness": 0.93,
+      "metallic": 0.0,
+      "specular": 0.18,
+      "double_sided": false
+    },
+    "palm_crown_fiber": {
+      "hex": "#66482D",
+      "roughness": 0.95,
+      "metallic": 0.0,
+      "specular": 0.15,
+      "double_sided": false
+    },
+    "palma_fronda_rachis": {
+      "hex": "#76892C",
+      "roughness": 0.68,
+      "metallic": 0.0,
+      "specular": 0.30,
+      "double_sided": false
+    },
+    "palma_fronda_deep": {
+      "hex": "#215D31",
+      "roughness": 0.56,
+      "metallic": 0.0,
+      "specular": 0.36,
+      "double_sided": true
+    },
+    "palma_fronda_mid": {
+      "hex": "#48812A",
+      "roughness": 0.52,
+      "metallic": 0.0,
+      "specular": 0.38,
+      "double_sided": true
+    },
+    "palma_fronda_sun": {
+      "hex": "#7E9C25",
+      "roughness": 0.48,
+      "metallic": 0.0,
+      "specular": 0.40,
+      "double_sided": true
+    },
+    "palm_coconut_ripe": {
+      "hex": "#9C6422",
+      "roughness": 0.78,
+      "metallic": 0.0,
+      "specular": 0.24,
+      "double_sided": false
+    },
+    "palm_coconut_green": {
+      "hex": "#6E8528",
+      "roughness": 0.58,
+      "metallic": 0.0,
+      "specular": 0.35,
+      "double_sided": false
+    },
+    "flamboyan_bark_dark": {
+      "hex": "#58341E",
+      "roughness": 0.93,
+      "metallic": 0.0,
+      "specular": 0.18,
+      "double_sided": false
+    },
+    "flamboyan_bark_warm": {
+      "hex": "#7A4C2C",
+      "roughness": 0.89,
+      "metallic": 0.0,
+      "specular": 0.22,
+      "double_sided": false
+    },
+    "flamboyan_follaje_oscuro": {
+      "hex": "#1F5023",
+      "roughness": 0.72,
+      "metallic": 0.0,
+      "specular": 0.28,
+      "double_sided": false
+    },
+    "flamboyan_follaje_medio": {
+      "hex": "#3E7827",
+      "roughness": 0.65,
+      "metallic": 0.0,
+      "specular": 0.30,
+      "double_sided": false
+    },
+    "flamboyan_follaje_sol": {
+      "hex": "#749A2E",
+      "roughness": 0.58,
+      "metallic": 0.0,
+      "specular": 0.34,
+      "double_sided": false
+    },
+    "flamboyan_hoja_liana": {
+      "hex": "#4D8630",
+      "roughness": 0.56,
+      "metallic": 0.0,
+      "specular": 0.34,
+      "double_sided": true
+    },
+    "flamboyan_blossom_crimson": {
+      "hex": "#B52B16",
+      "roughness": 0.68,
+      "metallic": 0.0,
+      "specular": 0.28,
+      "double_sided": false
+    },
+    "flamboyan_blossom_vermilion": {
+      "hex": "#E6471E",
+      "roughness": 0.62,
+      "metallic": 0.0,
+      "specular": 0.32,
+      "double_sided": false
+    },
+    "flamboyan_blossom_flame": {
+      "hex": "#F86C1B",
+      "roughness": 0.58,
+      "metallic": 0.0,
+      "specular": 0.34,
+      "double_sided": false
+    },
+    "flamboyan_flor_ambar": {
+      "hex": "#FF9B21",
+      "roughness": 0.54,
+      "metallic": 0.0,
+      "specular": 0.36,
+      "double_sided": false
+    },
+    "flamboyan_pod": {
+      "hex": "#402519",
+      "roughness": 0.86,
+      "metallic": 0.0,
+      "specular": 0.20,
+      "double_sided": false
+    },
+    "banana_stem_base": {
+      "hex": "#6E5E36",
+      "roughness": 0.88,
+      "metallic": 0.0,
+      "specular": 0.22,
+      "double_sided": false
+    },
+    "banana_stem_sheath": {
+      "hex": "#66822E",
+      "roughness": 0.72,
+      "metallic": 0.0,
+      "specular": 0.32,
+      "double_sided": false
+    },
+    "banana_leaf_midrib": {
+      "hex": "#97AB3C",
+      "roughness": 0.54,
+      "metallic": 0.0,
+      "specular": 0.40,
+      "double_sided": true
+    },
+    "banana_leaf_deep": {
+      "hex": "#286030",
+      "roughness": 0.48,
+      "metallic": 0.0,
+      "specular": 0.42,
+      "double_sided": true
+    },
+    "banana_leaf_mid": {
+      "hex": "#4E882B",
+      "roughness": 0.44,
+      "metallic": 0.0,
+      "specular": 0.44,
+      "double_sided": true
+    },
+    "banana_leaf_sun": {
+      "hex": "#7FA431",
+      "roughness": 0.42,
+      "metallic": 0.0,
+      "specular": 0.46,
+      "double_sided": true
+    },
+    "banana_fruit_green": {
+      "hex": "#769524",
+      "roughness": 0.52,
+      "metallic": 0.0,
+      "specular": 0.38,
+      "double_sided": false
+    },
+    "banana_fruit_gold": {
+      "hex": "#CFA929",
+      "roughness": 0.48,
+      "metallic": 0.0,
+      "specular": 0.40,
+      "double_sided": false
+    },
+    "banana_bellota": {
+      "hex": "#7D242B",
+      "roughness": 0.56,
+      "metallic": 0.0,
+      "specular": 0.36,
+      "double_sided": false
+    },
+    "canto_ivory_sun": {
+      "hex": "#FFEBC2",
+      "roughness": 0.80,
+      "metallic": 0.0,
+      "specular": 0.28,
+      "double_sided": false
+    },
+    "canto_limestone_warm": {
+      "hex": "#DED5B8",
+      "roughness": 0.82,
+      "metallic": 0.0,
+      "specular": 0.26,
+      "double_sided": false
+    },
+    "canto_river_cool": {
+      "hex": "#A9AAA0",
+      "roughness": 0.76,
+      "metallic": 0.0,
+      "specular": 0.30,
+      "double_sided": false
+    },
+    "canto_wet_base": {
+      "hex": "#6E7972",
+      "roughness": 0.34,
+      "metallic": 0.0,
+      "specular": 0.54,
+      "double_sided": false
+    },
+    "canto_moss_crevice": {
+      "hex": "#4E6B30",
+      "roughness": 0.88,
+      "metallic": 0.0,
+      "specular": 0.20,
+      "double_sided": false
+    }
+  },
+  "assets": [
+    {
+      "asset_id": "palma_caribena_alta",
+      "category": "palmas",
+      "builder": "palma_caribena",
+      "seed": 101,
+      "facing_axis": "+Z",
+      "target_height_m": 7.8,
+      "triangle_budget": 2400,
+      "gallery_pos": [-12.0, 12.0, 0.0],
+      "game_mapping": [
+        "tree(..., palm=true) avenidas de la plaza y ejes principales (h=6..8m)",
+        "referencia visual en Puente.png y Mercado.png"
+      ],
+      "params": {
+        "trunk_height": 6.65,
+        "base_radius": 0.25,
+        "mid_radius": 0.17,
+        "top_radius": 0.135,
+        "lean_y": -0.62,
+        "lean_x": 0.18,
+        "s_curve": 0.24,
+        "ring_count": 15,
+        "frond_count": 13,
+        "frond_length": 3.15,
+        "coconut_count": 6,
+        "ripe_ratio": 0.65
+      }
+    },
+    {
+      "asset_id": "palma_caribena_inclinada",
+      "category": "palmas",
+      "builder": "palma_caribena",
+      "seed": 102,
+      "facing_axis": "+Z",
+      "target_height_m": 6.3,
+      "triangle_budget": 2200,
+      "gallery_pos": [0.0, 12.0, 0.0],
+      "game_mapping": [
+        "tree(..., palm=true) ribera del río (Z=15.8 y Z=26.6), embarcadero y borde de caminos",
+        "silueta arqueada hacia la corriente (+Z en glTF)"
+      ],
+      "params": {
+        "trunk_height": 5.45,
+        "base_radius": 0.24,
+        "mid_radius": 0.16,
+        "top_radius": 0.125,
+        "lean_y": -1.55,
+        "lean_x": 0.22,
+        "s_curve": 0.18,
+        "ring_count": 13,
+        "frond_count": 12,
+        "frond_length": 2.90,
+        "coconut_count": 5,
+        "ripe_ratio": 0.50
+      }
+    },
+    {
+      "asset_id": "palma_caribena_joven",
+      "category": "palmas",
+      "builder": "palma_caribena",
+      "seed": 103,
+      "facing_axis": "+Z",
+      "target_height_m": 4.9,
+      "triangle_budget": 2000,
+      "gallery_pos": [12.0, 12.0, 0.0],
+      "game_mapping": [
+        "tree(..., palm=true) solares, mercado y afueras de menor porte (h=4..5.5m)"
+      ],
+      "params": {
+        "trunk_height": 3.95,
+        "base_radius": 0.22,
+        "mid_radius": 0.16,
+        "top_radius": 0.13,
+        "lean_y": -0.34,
+        "lean_x": -0.15,
+        "s_curve": 0.14,
+        "ring_count": 10,
+        "frond_count": 11,
+        "frond_length": 2.55,
+        "coconut_count": 4,
+        "ripe_ratio": 0.35
+      }
+    },
+    {
+      "asset_id": "flamboyan_plaza_florido",
+      "category": "flamboyan",
+      "builder": "flamboyan",
+      "seed": 201,
+      "facing_axis": "+Z",
+      "target_height_m": 7.6,
+      "triangle_budget": 9500,
+      "gallery_pos": [-14.0, 0.0, 0.0],
+      "game_mapping": [
+        "tree(-3.3, -2, 5.8, false, true): árbol rojo protagonista junto al pozo central",
+        "Direccion.md: 'Al cruzar el puente se ve primero la sombra de un árbol rojo'"
+      ],
+      "params": {
+        "trunk_height": 2.65,
+        "base_radius": 0.44,
+        "top_radius": 0.29,
+        "canopy_radius": 4.05,
+        "canopy_base_z": 4.55,
+        "canopy_top_z": 7.65,
+        "main_branches": 6,
+        "bloom_ratio": 0.78,
+        "pod_count": 7,
+        "pad_count": 64,
+        "vine_count": 18
+      }
+    },
+    {
+      "asset_id": "flamboyan_copa_abierta",
+      "category": "flamboyan",
+      "builder": "flamboyan",
+      "seed": 202,
+      "facing_axis": "+Z",
+      "target_height_m": 6.4,
+      "triangle_budget": 8800,
+      "gallery_pos": [0.0, 0.0, 0.0],
+      "game_mapping": [
+        "árbol de floración intermedia para bordes de la plaza, campanario y mercado"
+      ],
+      "params": {
+        "trunk_height": 2.35,
+        "base_radius": 0.38,
+        "top_radius": 0.24,
+        "canopy_radius": 3.65,
+        "canopy_base_z": 3.95,
+        "canopy_top_z": 6.45,
+        "main_branches": 5,
+        "bloom_ratio": 0.44,
+        "pod_count": 5,
+        "pad_count": 52,
+        "vine_count": 14
+      }
+    },
+    {
+      "asset_id": "flamboyan_verde_sombra",
+      "category": "flamboyan",
+      "builder": "flamboyan",
+      "seed": 203,
+      "facing_axis": "+Z",
+      "target_height_m": 6.6,
+      "triangle_budget": 8800,
+      "gallery_pos": [14.0, 0.0, 0.0],
+      "game_mapping": [
+        "tree(..., palm=false, fire=false): árboles de sombra verde en calles secundarias y afueras"
+      ],
+      "params": {
+        "trunk_height": 2.45,
+        "base_radius": 0.40,
+        "top_radius": 0.25,
+        "canopy_radius": 3.80,
+        "canopy_base_z": 4.05,
+        "canopy_top_z": 6.65,
+        "main_branches": 5,
+        "bloom_ratio": 0.0,
+        "pod_count": 0,
+        "pad_count": 56,
+        "vine_count": 16
+      }
+    },
+    {
+      "asset_id": "platanera_macolla_racimo",
+      "category": "plataneras",
+      "builder": "platanera",
+      "seed": 301,
+      "facing_axis": "+Z",
+      "target_height_m": 3.3,
+      "triangle_budget": 2400,
+      "gallery_pos": [-7.0, -11.0, 0.0],
+      "game_mapping": [
+        "solares traseros de las casas (house() patio trasero Z=-2.45..-3.6) y huertos",
+        "Direccion.md: 'Los plátanos aquí dan sombra en los solares'"
+      ],
+      "params": {
+        "stems": [
+          {"offset": [0.0, 0.0], "height": 2.55, "radius": 0.118, "lean": [0.04, -0.15], "leaves": 7, "leaf_len": 1.72, "leaf_width": 0.46, "has_bunch": true},
+          {"offset": [-0.28, 0.20], "height": 1.78, "radius": 0.090, "lean": [-0.18, 0.12], "leaves": 5, "leaf_len": 1.30, "leaf_width": 0.36, "has_bunch": false},
+          {"offset": [0.24, 0.18], "height": 1.22, "radius": 0.072, "lean": [0.16, 0.14], "leaves": 4, "leaf_len": 0.98, "leaf_width": 0.28, "has_bunch": false}
+        ]
+      }
+    },
+    {
+      "asset_id": "platanera_solar_joven",
+      "category": "plataneras",
+      "builder": "platanera",
+      "seed": 302,
+      "facing_axis": "+Z",
+      "target_height_m": 2.55,
+      "triangle_budget": 1600,
+      "gallery_pos": [7.0, -11.0, 0.0],
+      "game_mapping": [
+        "bordes de jardines, arriates y rincones de solares junto a las casas"
+      ],
+      "params": {
+        "stems": [
+          {"offset": [-0.08, 0.0], "height": 1.72, "radius": 0.095, "lean": [-0.08, -0.10], "leaves": 6, "leaf_len": 1.32, "leaf_width": 0.38, "has_bunch": false, "has_cogollo": true},
+          {"offset": [0.22, 0.16], "height": 1.12, "radius": 0.072, "lean": [0.16, 0.12], "leaves": 4, "leaf_len": 0.92, "leaf_width": 0.28, "has_bunch": false}
+        ]
+      }
+    },
+    {
+      "asset_id": "canto_rodado_grande",
+      "category": "cantos",
+      "builder": "canto_rodado",
+      "seed": 401,
+      "facing_axis": "+Z",
+      "target_height_m": 0.72,
+      "triangle_budget": 450,
+      "gallery_pos": [-9.0, -18.0, 0.0],
+      "game_mapping": [
+        "cantos blancos grandes del cauce del río (Z=16.9..25.1, Puente.png)",
+        "Direccion.md: 'cantos claros y un río que deje leer su fondo'"
+      ],
+      "params": {
+        "rx": 0.58,
+        "ry": 0.44,
+        "rz": 0.38,
+        "subdiv": 2,
+        "wet_height_ratio": 0.30,
+        "primary_mat": "canto_ivory_sun",
+        "secondary_mat": "canto_limestone_warm",
+        "facet_strength": 0.14
+      }
+    },
+    {
+      "asset_id": "canto_rodado_mediano",
+      "category": "cantos",
+      "builder": "canto_rodado",
+      "seed": 402,
+      "facing_axis": "+Z",
+      "target_height_m": 0.42,
+      "triangle_budget": 160,
+      "gallery_pos": [-3.0, -18.0, 0.0],
+      "game_mapping": [
+        "instanciación masiva de cantos de río y ribera (pebble en game.js)"
+      ],
+      "params": {
+        "rx": 0.37,
+        "ry": 0.27,
+        "rz": 0.22,
+        "subdiv": 1,
+        "wet_height_ratio": 0.28,
+        "primary_mat": "canto_limestone_warm",
+        "secondary_mat": "canto_river_cool",
+        "facet_strength": 0.16
+      }
+    },
+    {
+      "asset_id": "formacion_orilla_rocas",
+      "category": "cantos",
+      "builder": "formacion_rocas",
+      "seed": 403,
+      "facing_axis": "+Z",
+      "target_height_m": 0.92,
+      "triangle_budget": 1100,
+      "gallery_pos": [3.5, -18.0, 0.0],
+      "game_mapping": [
+        "grupos escultóricos de ribera, estribos de los tres puentes y embarcadero oriental"
+      ],
+      "params": {
+        "rocks": [
+          {"pos": [-0.34, 0.08, 0.0], "r": [0.56, 0.44, 0.47], "rot": [0.05, -0.08, 0.32], "mat": "canto_ivory_sun", "alt": "canto_limestone_warm"},
+          {"pos": [0.42, -0.14, 0.0], "r": [0.46, 0.36, 0.34], "rot": [-0.06, 0.07, -0.58], "mat": "canto_limestone_warm", "alt": "canto_river_cool"},
+          {"pos": [0.06, 0.42, 0.0], "r": [0.38, 0.30, 0.27], "rot": [0.08, 0.04, 1.05], "mat": "canto_ivory_sun", "alt": "canto_river_cool"},
+          {"pos": [-0.74, -0.26, 0.0], "r": [0.30, 0.25, 0.22], "rot": [-0.04, 0.09, 2.1], "mat": "canto_river_cool", "alt": "canto_limestone_warm"},
+          {"pos": [0.78, 0.22, 0.0], "r": [0.27, 0.22, 0.18], "rot": [0.03, -0.06, -1.2], "mat": "canto_ivory_sun", "alt": "canto_limestone_warm"}
+        ],
+        "moss_tufts": true
+      }
+    },
+    {
+      "asset_id": "piedras_cauce_sendero",
+      "category": "cantos",
+      "builder": "piedras_sendero",
+      "seed": 404,
+      "facing_axis": "+Z",
+      "target_height_m": 0.26,
+      "triangle_budget": 750,
+      "gallery_pos": [10.0, -18.0, 0.0],
+      "game_mapping": [
+        "piedras bajas de cauce somero, bordes de sendero, entorno del pozo y lavanderas"
+      ],
+      "params": {
+        "stones": [
+          {"pos": [-0.46, -0.12, 0.0], "r": [0.34, 0.26, 0.125], "rot": [0.02, -0.03, 0.45], "mat": "canto_ivory_sun"},
+          {"pos": [0.10, 0.18, 0.0], "r": [0.30, 0.23, 0.11], "rot": [-0.03, 0.02, -0.35], "mat": "canto_limestone_warm"},
+          {"pos": [0.54, -0.18, 0.0], "r": [0.26, 0.21, 0.10], "rot": [0.02, 0.04, 1.1], "mat": "canto_ivory_sun"},
+          {"pos": [-0.14, -0.44, 0.0], "r": [0.22, 0.18, 0.09], "rot": [-0.02, -0.03, 2.0], "mat": "canto_river_cool"},
+          {"pos": [0.36, 0.40, 0.0], "r": [0.20, 0.16, 0.08], "rot": [0.03, 0.02, -1.3], "mat": "canto_limestone_warm"},
+          {"pos": [-0.62, 0.34, 0.0], "r": [0.18, 0.15, 0.075], "rot": [-0.01, 0.03, 0.85], "mat": "canto_ivory_sun"}
+        ]
+      }
+    }
+  ]
+}

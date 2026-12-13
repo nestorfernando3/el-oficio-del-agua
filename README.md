@@ -1,0 +1,62 @@
+# Macondo · El oficio del agua
+
+> **Juego narrativo 3D WebGL 2 de software libre** inspirado en el realismo mágico del Caribe colombiano. Explora a pie una aldea ribereña tallada en madera y acuarela cálida, reúne cinco sonidos del agua, resuelve casas encantadas, navega la ciénaga en canoa y recorre la **Crónica por Épocas**.
+
+### ▶ [Jugar ahora en el navegador (GitHub Pages)](https://nestorfernando3.github.io/el-oficio-del-agua/)
+
+*También disponible para jugar 100% sin conexión descargando `Macondo.html` o el paquete ZIP desde [GitHub Releases](https://github.com/nestorfernando3/el-oficio-del-agua/releases).*
+
+![Portada de Macondo · El oficio del agua](docs/capturas/Portada.png)
+
+## Capturas del mundo
+
+| Llegada por el puente | Pulso de la memoria | Galería 3D de habitantes |
+|---|---|---|
+| ![Puente](docs/capturas/Puente.png) | ![Pulso](docs/capturas/Plaza_Pulso.png) | ![Rostros](docs/capturas/Rostros.png) |
+
+| Casa del río | La ciénaga en canoa | Crónica de épocas |
+|---|---|---|
+| ![Casa del río](docs/capturas/Rio.png) | ![La ciénaga](docs/capturas/Cienaga.png) | ![Crónica](docs/capturas/Cronica.png) |
+
+## Características principales
+- **Motor WebGL 2 en Three.js** con 54 modelos GLB procedurales con oclusión ambiental en vértices (AO), mapas PBR sin costuras, sombreado de viento en GPU, reflejos y cáusticas en el río, mapeo tonal ACES y resplandor selectivo (conmutable entre calidad **Alta** y **Estándar**).
+- **Suite ilustrada y banda sonora original:** 20 ilustraciones WebP, mapa cartográfico interactivo y 4 pistas caribeñas en bucle con paisaje sonoro espacial.
+- **Accesibilidad y móvil:** controles táctiles adaptativos, objetivos `>= 44×44 px`, trampa de foco en diálogos, soporte para `prefers-reduced-motion` y verificación en 6 resoluciones (`320×568` hasta `1440×900`).
+- **Build Dual:** versión modular ligera (`< 2 MB` inicial + carga por capítulo) para web y archivo autónomo `Macondo.html` para uso sin conexión.
+
+## Controles esenciales
+| Acción | Control |
+|---|---|
+| Caminar y correr | `WASD` o flechas · `Mayús` para correr |
+| Girar cámara y zoom | Arrastrar ratón o `Q` / `F` · Rueda · `R` al norte |
+| Interactuar / Entrar | `E` o botón en pantalla |
+| Llamar la memoria | `Espacio` o `V` |
+| Cuaderno / Mapa / Rastro | `J` · `M` · `G` |
+| Pausa / Salir | `Esc` |
+
+Guía completa de juego en [Jugar.md](Jugar.md), dirección artística en [Direccion.md](Direccion.md) y reporte de calidad en [Auditoria.md](Auditoria.md).
+
+## Hoja de ruta · Crónica por Épocas
+Consulta [ROADMAP.md](ROADMAP.md) para el seguimiento detallado de la saga de 6 épocas:
+1. **Época I — La aldea del agua** (`v1.0.0`, jugable)
+2. **Época II — La caravana del hielo y el imán** (en cola)
+3. **Época III — La vigilia de los nombres** (en cola)
+4. **Época IV — El tiempo detenido y los talleres** (en cola)
+5. **Época V — El tren amarillo y el salitre** (en cola)
+6. **Época VI — El diluvio y los pergaminos** (en cola)
+
+## Compilar y verificar localmente
+Requiere Node.js 20+.
+
+```bash
+npm ci
+npm run build        # Genera dist/ (modular web) y Macondo.html (offline)
+npm run build:pages  # Genera solo dist/ para despliegue estático
+npm test             # Suites funcionales base en Playwright
+npm run qa           # Batería completa en paralelo (offline + dist/ modular + telemetría)
+```
+
+## Licencias y créditos
+- **Código fuente:** [GNU GPL-3.0-or-later](LICENSE).
+- **Narrativa, modelos 3D, estampas WebP y música originales:** [CC BY-SA 4.0](LICENSE-ASSETS).
+- **Atribuciones de terceros:** ver [CREDITS.md](CREDITS.md).

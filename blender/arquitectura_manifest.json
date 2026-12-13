@@ -1,0 +1,1072 @@
+{
+  "schema_version": 1,
+  "library": "arquitectura",
+  "blender_version": "4.2.23",
+  "coordinate_system": {
+    "units": "meters",
+    "blender_up": "+Z",
+    "blender_front": "-Y",
+    "gltf_up": "+Y",
+    "gltf_front": "+Z",
+    "transform": "(x, y, z)_BL -> (x, z, -y)_glTF",
+    "base_grounded_at_y": 0.0
+  },
+  "assets": [
+    {
+      "asset_id": "casa_caribena_rio",
+      "category": "casas",
+      "glb_file": "glb/casa_caribena_rio.glb",
+      "glb_bytes": 255008,
+      "vertices": 2386,
+      "triangles": 3748,
+      "bbox_m": {
+        "min": [
+          -3.7265,
+          0.0,
+          -3.6329
+        ],
+        "max": [
+          3.7265,
+          4.88,
+          3.83
+        ],
+        "size": [
+          7.453,
+          4.88,
+          7.4629
+        ]
+      },
+      "facing_axis": "+Z",
+      "materials": [
+        "mat_estuco_marfil",
+        "mat_azul_verdoso",
+        "mat_madera_cedro",
+        "mat_sombra_interior",
+        "mat_ladrillo_claro",
+        "mat_piedra_canto",
+        "mat_oro_vivo",
+        "mat_madera_clara",
+        "mat_hierro_forjado",
+        "mat_bronce_dorado",
+        "mat_teja_clara",
+        "mat_teja_oscura",
+        "mat_teja_media"
+      ],
+      "game_mapping": {
+        "entity": "house(x, z, a)",
+        "family": "Turquesa · El río (houses[i], i % 3 === 0)",
+        "collision_footprint_m": [
+          6.35,
+          4.65
+        ],
+        "door_offsets_gltf": [
+          [
+            0.0,
+            0.0,
+            2.3
+          ],
+          [
+            0.0,
+            0.0,
+            -2.3
+          ]
+        ],
+        "entrance_halo_z_offsets": [
+          2.79,
+          -2.79
+        ],
+        "placement_y_offset_m": 0.0
+      }
+    },
+    {
+      "asset_id": "casa_caribena_horas",
+      "category": "casas",
+      "glb_file": "glb/casa_caribena_horas.glb",
+      "glb_bytes": 279868,
+      "vertices": 2636,
+      "triangles": 4156,
+      "bbox_m": {
+        "min": [
+          -3.7265,
+          0.0,
+          -3.66
+        ],
+        "max": [
+          3.7265,
+          4.91,
+          3.83
+        ],
+        "size": [
+          7.453,
+          4.91,
+          7.49
+        ]
+      },
+      "facing_axis": "+Z",
+      "materials": [
+        "mat_estuco_arena",
+        "mat_barro_cocido",
+        "mat_madera_oscura",
+        "mat_sombra_interior",
+        "mat_azul_petroleo",
+        "mat_ladrillo_claro",
+        "mat_piedra_canto",
+        "mat_oro_vivo",
+        "mat_bronce_dorado",
+        "mat_madera_clara",
+        "mat_hierro_forjado",
+        "mat_teja_media",
+        "mat_teja_clara",
+        "mat_teja_oscura"
+      ],
+      "game_mapping": {
+        "entity": "house(x, z, a)",
+        "family": "Ámbar · Las horas (houses[i], i % 3 === 1)",
+        "collision_footprint_m": [
+          6.35,
+          4.65
+        ],
+        "door_offsets_gltf": [
+          [
+            0.0,
+            0.0,
+            2.3
+          ],
+          [
+            0.0,
+            0.0,
+            -2.3
+          ]
+        ],
+        "entrance_halo_z_offsets": [
+          2.79,
+          -2.79
+        ],
+        "placement_y_offset_m": 0.0
+      }
+    },
+    {
+      "asset_id": "casa_caribena_primavera",
+      "category": "casas",
+      "glb_file": "glb/casa_caribena_primavera.glb",
+      "glb_bytes": 279240,
+      "vertices": 2594,
+      "triangles": 4052,
+      "bbox_m": {
+        "min": [
+          -3.7265,
+          0.0,
+          -3.6336
+        ],
+        "max": [
+          3.7265,
+          4.88,
+          3.83
+        ],
+        "size": [
+          7.453,
+          4.88,
+          7.4636
+        ]
+      },
+      "facing_axis": "+Z",
+      "materials": [
+        "mat_estuco_durazno",
+        "mat_zocalo_rosa_caribe",
+        "mat_madera_cedro",
+        "mat_sombra_interior",
+        "mat_verde_palma_carpinteria",
+        "mat_ladrillo_claro",
+        "mat_piedra_canto",
+        "mat_oro_vivo",
+        "mat_madera_clara",
+        "mat_hierro_forjado",
+        "mat_bronce_dorado",
+        "mat_barro_cocido",
+        "mat_teja_clara",
+        "mat_tierra_maceta",
+        "mat_teja_media",
+        "mat_estuco_marfil"
+      ],
+      "game_mapping": {
+        "entity": "house(x, z, a)",
+        "family": "Rosa · La primavera (houses[i], i % 3 === 2)",
+        "collision_footprint_m": [
+          6.35,
+          4.65
+        ],
+        "door_offsets_gltf": [
+          [
+            0.0,
+            0.0,
+            2.3
+          ],
+          [
+            0.0,
+            0.0,
+            -2.3
+          ]
+        ],
+        "entrance_halo_z_offsets": [
+          2.79,
+          -2.79
+        ],
+        "placement_y_offset_m": 0.0
+      }
+    },
+    {
+      "asset_id": "casa_bahareque_solar",
+      "category": "casas",
+      "glb_file": "glb/casa_bahareque_solar.glb",
+      "glb_bytes": 163376,
+      "vertices": 1518,
+      "triangles": 2508,
+      "bbox_m": {
+        "min": [
+          -3.7,
+          0.0,
+          -3.6606
+        ],
+        "max": [
+          3.7,
+          4.8735,
+          3.77
+        ],
+        "size": [
+          7.4,
+          4.8735,
+          7.4306
+        ]
+      },
+      "facing_axis": "+Z",
+      "materials": [
+        "mat_piedra_canto",
+        "mat_estuco_bahareque",
+        "mat_madera_oscura",
+        "mat_madera_cedro",
+        "mat_madera_clara",
+        "mat_piedra_rio_oscura",
+        "mat_sombra_interior",
+        "mat_oro_vivo",
+        "mat_hierro_forjado",
+        "mat_bronce_dorado",
+        "mat_paja_palma",
+        "mat_paja_palma_sombra"
+      ],
+      "game_mapping": {
+        "entity": "house(x, z, a)",
+        "family": "Afueras y ribera (tierra y caña · Direccion.md)",
+        "collision_footprint_m": [
+          6.35,
+          4.65
+        ],
+        "door_offsets_gltf": [
+          [
+            0.0,
+            0.0,
+            2.3
+          ],
+          [
+            0.0,
+            0.0,
+            -2.3
+          ]
+        ],
+        "entrance_halo_z_offsets": [
+          2.79,
+          -2.79
+        ],
+        "placement_y_offset_m": 0.0
+      }
+    },
+    {
+      "asset_id": "campanario_macondo",
+      "category": "casas",
+      "glb_file": "glb/campanario_macondo.glb",
+      "glb_bytes": 150132,
+      "vertices": 1411,
+      "triangles": 2374,
+      "bbox_m": {
+        "min": [
+          -2.78,
+          0.0,
+          -2.78
+        ],
+        "max": [
+          2.78,
+          13.69,
+          2.81
+        ],
+        "size": [
+          5.56,
+          13.69,
+          5.59
+        ]
+      },
+      "facing_axis": "+Z",
+      "materials": [
+        "mat_piedra_canto",
+        "mat_barro_cocido",
+        "mat_estuco_marfil",
+        "mat_estuco_crema_calida",
+        "mat_estuco_arena",
+        "mat_sombra_interior",
+        "mat_madera_cedro",
+        "mat_madera_oscura",
+        "mat_ladrillo_claro",
+        "mat_bronce_dorado",
+        "mat_ladrillo_cocido",
+        "mat_hierro_forjado",
+        "mat_teja_clara",
+        "mat_teja_media",
+        "mat_teja_oscura"
+      ],
+      "game_mapping": {
+        "entity": "outskirts[0] · El campanario",
+        "world_position": [
+          0.0,
+          0.0,
+          -52.0
+        ],
+        "collision_footprint_m": [
+          4.6,
+          4.6
+        ],
+        "placement_y_offset_m": 0.0
+      }
+    },
+    {
+      "asset_id": "puente_tablones_macondo",
+      "category": "puentes",
+      "glb_file": "glb/puente_tablones_macondo.glb",
+      "glb_bytes": 201364,
+      "vertices": 1800,
+      "triangles": 3028,
+      "bbox_m": {
+        "min": [
+          -1.9292,
+          0.0,
+          -4.84
+        ],
+        "max": [
+          1.9292,
+          1.6,
+          4.84
+        ],
+        "size": [
+          3.8584,
+          1.6,
+          9.68
+        ]
+      },
+      "facing_axis": "+Z",
+      "materials": [
+        "mat_piedra_canto",
+        "mat_ladrillo_cocido",
+        "mat_barro_cocido",
+        "mat_piedra_rio_oscura",
+        "mat_ladrillo_claro",
+        "mat_madera_oscura",
+        "mat_madera_clara",
+        "mat_madera_miel",
+        "mat_madera_cedro",
+        "mat_abrazadera_arena"
+      ],
+      "game_mapping": {
+        "entity": "bridges ([0, -43, 43], z=21)",
+        "world_positions": [
+          [
+            0.0,
+            -0.42,
+            21.0
+          ],
+          [
+            -43.0,
+            -0.42,
+            21.0
+          ],
+          [
+            43.0,
+            -0.42,
+            21.0
+          ]
+        ],
+        "span_axis": "Z",
+        "deck_surface_y_m": 0.555,
+        "placement_y_offset_m": -0.42,
+        "walkable_clear_width_m": 2.68
+      }
+    },
+    {
+      "asset_id": "puente_arco_mamposteria",
+      "category": "puentes",
+      "glb_file": "glb/puente_arco_mamposteria.glb",
+      "glb_bytes": 179176,
+      "vertices": 1652,
+      "triangles": 2828,
+      "bbox_m": {
+        "min": [
+          -1.75,
+          0.0,
+          -4.85
+        ],
+        "max": [
+          1.75,
+          1.71,
+          4.85
+        ],
+        "size": [
+          3.5,
+          1.71,
+          9.7
+        ]
+      },
+      "facing_axis": "+Z",
+      "materials": [
+        "mat_estuco_marfil",
+        "mat_piedra_rio_oscura",
+        "mat_ladrillo_cocido",
+        "mat_ladrillo_claro",
+        "mat_barro_cocido",
+        "mat_sombra_interior",
+        "mat_piedra_canto",
+        "mat_madera_clara",
+        "mat_madera_miel",
+        "mat_madera_cedro",
+        "mat_teja_media",
+        "mat_estuco_crema_calida"
+      ],
+      "game_mapping": {
+        "entity": "bridges (variante hero para cruce central x=0, z=21)",
+        "world_positions": [
+          [
+            0.0,
+            -0.42,
+            21.0
+          ]
+        ],
+        "span_axis": "Z",
+        "deck_surface_y_m": 0.555,
+        "placement_y_offset_m": -0.42,
+        "walkable_clear_width_m": 2.66
+      }
+    },
+    {
+      "asset_id": "pozo_plaza_macondo",
+      "category": "pozo",
+      "glb_file": "glb/pozo_plaza_macondo.glb",
+      "glb_bytes": 201248,
+      "vertices": 1851,
+      "triangles": 3126,
+      "bbox_m": {
+        "min": [
+          -1.397,
+          0.0,
+          -1.1541
+        ],
+        "max": [
+          1.397,
+          3.3556,
+          1.1533
+        ],
+        "size": [
+          2.794,
+          3.3556,
+          2.3074
+        ]
+      },
+      "facing_axis": "+Z",
+      "materials": [
+        "mat_piedra_canto",
+        "mat_piedra_rio_oscura",
+        "mat_agua_pozo",
+        "mat_ladrillo_cocido",
+        "mat_ladrillo_claro",
+        "mat_barro_cocido",
+        "mat_madera_cedro",
+        "mat_hierro_forjado",
+        "mat_madera_oscura",
+        "mat_madera_clara",
+        "mat_cuerda_fique",
+        "mat_madera_miel",
+        "mat_teja_clara",
+        "mat_teja_media",
+        "mat_teja_oscura"
+      ],
+      "game_mapping": {
+        "entity": "sites[0] · El pozo",
+        "world_position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "collision_footprint_m": [
+          2.0,
+          2.0
+        ],
+        "camera_clearance_h_m": 3.48,
+        "placement_y_offset_m": 0.0
+      }
+    },
+    {
+      "asset_id": "tinaja_barro",
+      "category": "utileria",
+      "glb_file": "glb/tinaja_barro.glb",
+      "glb_bytes": 45212,
+      "vertices": 482,
+      "triangles": 924,
+      "bbox_m": {
+        "min": [
+          -0.399,
+          0.0,
+          -0.3447
+        ],
+        "max": [
+          0.399,
+          0.8834,
+          0.3447
+        ],
+        "size": [
+          0.798,
+          0.8834,
+          0.6894
+        ]
+      },
+      "facing_axis": "+Z",
+      "materials": [
+        "mat_madera_oscura",
+        "mat_madera_cedro",
+        "mat_barro_cocido",
+        "mat_teja_clara",
+        "mat_sombra_interior",
+        "mat_ladrillo_claro"
+      ],
+      "game_mapping": {
+        "entity": "outskirts[1] · Los alfareros (hilera de vasijas en z=2) y patios",
+        "world_zone": "Los alfareros (-43, 2) y corredores",
+        "placement_y_offset_m": 0.0
+      }
+    },
+    {
+      "asset_id": "maceta_terracota_begonia",
+      "category": "utileria",
+      "glb_file": "glb/maceta_terracota_begonia.glb",
+      "glb_bytes": 35724,
+      "vertices": 439,
+      "triangles": 862,
+      "bbox_m": {
+        "min": [
+          -0.34,
+          0.0,
+          -0.3348
+        ],
+        "max": [
+          0.34,
+          0.5,
+          0.3348
+        ],
+        "size": [
+          0.68,
+          0.5,
+          0.6696
+        ]
+      },
+      "facing_axis": "+Z",
+      "materials": [
+        "mat_ladrillo_claro",
+        "mat_agua_pozo",
+        "mat_barro_cocido",
+        "mat_teja_clara",
+        "mat_tierra_maceta"
+      ],
+      "game_mapping": {
+        "entity": "sites[2] · Las begonias (10, 5) y pot(x, z) en porches",
+        "world_zone": "Las begonias y esquinas de corredores",
+        "placement_y_offset_m": 0.0
+      }
+    },
+    {
+      "asset_id": "banca_plaza_caribena",
+      "category": "utileria",
+      "glb_file": "glb/banca_plaza_caribena.glb",
+      "glb_bytes": 51380,
+      "vertices": 510,
+      "triangles": 916,
+      "bbox_m": {
+        "min": [
+          -0.9,
+          0.0,
+          -0.31
+        ],
+        "max": [
+          0.9,
+          0.8701,
+          0.29
+        ],
+        "size": [
+          1.8,
+          0.8701,
+          0.6
+        ]
+      },
+      "facing_axis": "+Z",
+      "materials": [
+        "mat_hierro_forjado",
+        "mat_madera_cedro",
+        "mat_madera_miel",
+        "mat_bronce_dorado",
+        "mat_madera_clara"
+      ],
+      "game_mapping": {
+        "entity": "Utilería de plaza bajo el flamboyán y corredores",
+        "world_zone": "Plaza central y aleros de casas",
+        "placement_y_offset_m": 0.0
+      }
+    },
+    {
+      "asset_id": "taburete_costeno",
+      "category": "utileria",
+      "glb_file": "glb/taburete_costeno.glb",
+      "glb_bytes": 61476,
+      "vertices": 662,
+      "triangles": 1196,
+      "bbox_m": {
+        "min": [
+          -0.2529,
+          0.0,
+          -0.3108
+        ],
+        "max": [
+          0.2529,
+          0.9096,
+          0.2419
+        ],
+        "size": [
+          0.5058,
+          0.9096,
+          0.5527
+        ]
+      },
+      "facing_axis": "+Z",
+      "materials": [
+        "mat_madera_cedro",
+        "mat_madera_oscura",
+        "mat_cuero_curtido",
+        "mat_bronce_dorado"
+      ],
+      "game_mapping": {
+        "entity": "Utilería doméstica de corredores y platería",
+        "world_zone": "Porches de casas y La platería (-10, -6)",
+        "placement_y_offset_m": 0.0
+      }
+    },
+    {
+      "asset_id": "farol_caribeno",
+      "category": "utileria",
+      "glb_file": "glb/farol_caribeno.glb",
+      "glb_bytes": 36504,
+      "vertices": 322,
+      "triangles": 564,
+      "bbox_m": {
+        "min": [
+          -0.26,
+          0.0,
+          -0.26
+        ],
+        "max": [
+          0.26,
+          3.12,
+          0.7532
+        ],
+        "size": [
+          0.52,
+          3.12,
+          1.0132
+        ]
+      },
+      "facing_axis": "+Z",
+      "materials": [
+        "mat_piedra_canto",
+        "mat_estuco_marfil",
+        "mat_barro_cocido",
+        "mat_madera_oscura",
+        "mat_hierro_forjado",
+        "mat_vidrio_farol_ambar"
+      ],
+      "game_mapping": {
+        "entity": "Alumbrado de plaza, cabeceras de puentes y esquinas",
+        "world_zone": "Plaza central y cruces",
+        "placement_y_offset_m": 0.0
+      }
+    },
+    {
+      "asset_id": "lavadero_batea",
+      "category": "utileria",
+      "glb_file": "glb/lavadero_batea.glb",
+      "glb_bytes": 44396,
+      "vertices": 358,
+      "triangles": 624,
+      "bbox_m": {
+        "min": [
+          -0.6823,
+          0.0,
+          -0.38
+        ],
+        "max": [
+          0.6823,
+          1.006,
+          0.358
+        ],
+        "size": [
+          1.3646,
+          1.006,
+          0.738
+        ]
+      },
+      "facing_axis": "+Z",
+      "materials": [
+        "mat_madera_cedro",
+        "mat_madera_oscura",
+        "mat_madera_miel",
+        "mat_madera_clara",
+        "mat_agua_pozo",
+        "mat_jabon_crema",
+        "mat_cesto_mimbre"
+      ],
+      "game_mapping": {
+        "entity": "sites[1] · Las lavanderas (-10, 14)",
+        "world_zone": "Las lavanderas y patios traseros",
+        "placement_y_offset_m": 0.0
+      }
+    },
+    {
+      "asset_id": "tendedero_caribeno",
+      "category": "utileria",
+      "glb_file": "glb/tendedero_caribeno.glb",
+      "glb_bytes": 49036,
+      "vertices": 486,
+      "triangles": 900,
+      "bbox_m": {
+        "min": [
+          -2.08,
+          0.0,
+          -0.16
+        ],
+        "max": [
+          2.08,
+          2.4276,
+          0.2981
+        ],
+        "size": [
+          4.16,
+          2.4276,
+          0.4581
+        ]
+      },
+      "facing_axis": "+Z",
+      "materials": [
+        "mat_piedra_canto",
+        "mat_madera_oscura",
+        "mat_madera_cedro",
+        "mat_cuerda_fique",
+        "mat_tela_marfil",
+        "mat_madera_miel",
+        "mat_tela_ambar",
+        "mat_tela_turquesa"
+      ],
+      "game_mapping": {
+        "entity": "sites[1] · Las lavanderas (-10, 14) y sites[4] · El tendedero (15, -10)",
+        "collision_footprint_m": [
+          4.0,
+          0.28
+        ],
+        "placement_y_offset_m": 0.0
+      }
+    },
+    {
+      "asset_id": "mesa_oficio_caribena",
+      "category": "utileria",
+      "glb_file": "glb/mesa_oficio_caribena.glb",
+      "glb_bytes": 42956,
+      "vertices": 390,
+      "triangles": 688,
+      "bbox_m": {
+        "min": [
+          -1.28,
+          0.0,
+          -0.5425
+        ],
+        "max": [
+          1.28,
+          1.07,
+          0.5425
+        ],
+        "size": [
+          2.56,
+          1.07,
+          1.085
+        ]
+      },
+      "facing_axis": "+Z",
+      "materials": [
+        "mat_madera_oscura",
+        "mat_madera_cedro",
+        "mat_madera_clara",
+        "mat_madera_miel",
+        "mat_plata_taller",
+        "mat_hierro_forjado",
+        "mat_oro_vivo"
+      ],
+      "game_mapping": {
+        "entity": "sites[3] · La platería (-10, -6) y sites[5] · La feria del hielo (0, -21)",
+        "collision_footprint_m": [
+          2.8,
+          1.3
+        ],
+        "placement_y_offset_m": 0.0
+      }
+    },
+    {
+      "asset_id": "caja_cedro_oficio",
+      "category": "utileria",
+      "glb_file": "glb/caja_cedro_oficio.glb",
+      "glb_bytes": 50580,
+      "vertices": 416,
+      "triangles": 704,
+      "bbox_m": {
+        "min": [
+          -0.487,
+          0.0,
+          -0.347
+        ],
+        "max": [
+          0.487,
+          0.6342,
+          0.347
+        ],
+        "size": [
+          0.974,
+          0.6342,
+          0.694
+        ]
+      },
+      "facing_axis": "+Z",
+      "materials": [
+        "mat_madera_oscura",
+        "mat_sombra_interior",
+        "mat_madera_miel",
+        "mat_madera_clara",
+        "mat_madera_cedro",
+        "mat_bronce_dorado"
+      ],
+      "game_mapping": {
+        "entity": "sites[5] · La feria del hielo (caja de cedro de Jacinta), mercado y embarcadero",
+        "world_zone": "La feria del hielo, El mercado y El embarcadero",
+        "placement_y_offset_m": 0.0
+      }
+    },
+    {
+      "asset_id": "cesto_palma_frutas",
+      "category": "utileria",
+      "glb_file": "glb/cesto_palma_frutas.glb",
+      "glb_bytes": 61616,
+      "vertices": 746,
+      "triangles": 1432,
+      "bbox_m": {
+        "min": [
+          -0.3377,
+          0.0,
+          -0.318
+        ],
+        "max": [
+          0.3377,
+          0.525,
+          0.318
+        ],
+        "size": [
+          0.6754,
+          0.525,
+          0.636
+        ]
+      },
+      "facing_axis": "+Z",
+      "materials": [
+        "mat_cesto_mimbre",
+        "mat_paja_palma_sombra",
+        "mat_madera_miel",
+        "mat_madera_cedro",
+        "mat_fruta_naranja",
+        "mat_fruta_mango",
+        "mat_fruta_limon"
+      ],
+      "game_mapping": {
+        "entity": "outskirts[3] · El mercado (0, 47) y porches domésticos",
+        "world_zone": "El mercado y solares",
+        "placement_y_offset_m": 0.0
+      }
+    },
+    {
+      "asset_id": "cerca_madera_caribena",
+      "category": "utileria",
+      "glb_file": "glb/cerca_madera_caribena.glb",
+      "glb_bytes": 32628,
+      "vertices": 257,
+      "triangles": 422,
+      "bbox_m": {
+        "min": [
+          -1.5926,
+          0.0,
+          -0.1219
+        ],
+        "max": [
+          1.605,
+          1.08,
+          0.1219
+        ],
+        "size": [
+          3.1976,
+          1.08,
+          0.2438
+        ]
+      },
+      "facing_axis": "+Z",
+      "materials": [
+        "mat_piedra_canto",
+        "mat_madera_oscura",
+        "mat_madera_cedro",
+        "mat_madera_miel",
+        "mat_madera_clara"
+      ],
+      "game_mapping": {
+        "entity": "Jardineras de x=±15 (game.js), Las begonias y linderos de solares",
+        "modular_length_m": 3.0,
+        "placement_y_offset_m": 0.0
+      }
+    },
+    {
+      "asset_id": "puesto_mercado_caribeno",
+      "category": "utileria",
+      "glb_file": "glb/puesto_mercado_caribeno.glb",
+      "glb_bytes": 113280,
+      "vertices": 1132,
+      "triangles": 1928,
+      "bbox_m": {
+        "min": [
+          -1.8708,
+          0.0,
+          -2.306
+        ],
+        "max": [
+          1.8708,
+          3.2026,
+          2.306
+        ],
+        "size": [
+          3.7416,
+          3.2026,
+          4.612
+        ]
+      },
+      "facing_axis": "+Z",
+      "materials": [
+        "mat_madera_cedro",
+        "mat_madera_oscura",
+        "mat_madera_clara",
+        "mat_fruta_mango",
+        "mat_fruta_limon",
+        "mat_fruta_naranja",
+        "mat_tela_roja_mercado",
+        "mat_tela_marfil"
+      ],
+      "game_mapping": {
+        "entity": "outskirts[3] · El mercado (x=±4.6, z∈[41.2, 47, 52.8])",
+        "collision_footprint_m": [
+          2.5,
+          4.6
+        ],
+        "awning_swap_material": "mat_tela_roja_mercado -> #14605D para puestos del costado este",
+        "placement_y_offset_m": 0.0
+      }
+    },
+    {
+      "asset_id": "horno_alfarero",
+      "category": "utileria",
+      "glb_file": "glb/horno_alfarero.glb",
+      "glb_bytes": 79672,
+      "vertices": 698,
+      "triangles": 1332,
+      "bbox_m": {
+        "min": [
+          -1.5,
+          0.0,
+          -1.5
+        ],
+        "max": [
+          1.5,
+          3.32,
+          1.85
+        ],
+        "size": [
+          3.0,
+          3.32,
+          3.35
+        ]
+      },
+      "facing_axis": "+Z",
+      "materials": [
+        "mat_barro_cocido",
+        "mat_piedra_rio_oscura",
+        "mat_sombra_interior",
+        "mat_ladrillo_claro",
+        "mat_hierro_forjado",
+        "mat_piedra_canto",
+        "mat_ladrillo_cocido"
+      ],
+      "game_mapping": {
+        "entity": "outskirts[1] · Los alfareros (x∈[-48, -43, -38], z=-4)",
+        "collision_footprint_m": [
+          3.0,
+          3.0
+        ],
+        "placement_y_offset_m": 0.0
+      }
+    },
+    {
+      "asset_id": "canoa_ribera",
+      "category": "utileria",
+      "glb_file": "glb/canoa_ribera.glb",
+      "glb_bytes": 60408,
+      "vertices": 694,
+      "triangles": 1324,
+      "bbox_m": {
+        "min": [
+          -0.608,
+          0.0,
+          -2.2164
+        ],
+        "max": [
+          0.608,
+          0.6554,
+          2.2165
+        ],
+        "size": [
+          1.216,
+          0.6554,
+          4.4329
+        ]
+      },
+      "facing_axis": "+Z",
+      "materials": [
+        "mat_madera_cedro",
+        "mat_madera_oscura",
+        "mat_madera_clara",
+        "mat_madera_miel"
+      ],
+      "game_mapping": {
+        "entity": "outskirts[2] · El embarcadero (x∈[39, 47], z∈[19, 23])",
+        "world_zone": "Ribera oriental del río",
+        "placement_y_offset_m": -0.14
+      }
+    }
+  ]
+}

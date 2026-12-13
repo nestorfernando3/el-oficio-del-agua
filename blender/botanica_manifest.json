@@ -1,0 +1,476 @@
+{
+  "schema_version": 1,
+  "library": "botanica",
+  "project": "oficio-del-agua",
+  "blender_version": "4.2.23",
+  "units": "meters",
+  "coordinate_convention": {
+    "blender_up": "+Z",
+    "blender_forward": "-Y",
+    "gltf_up": "+Y",
+    "gltf_forward": "+Z",
+    "ground_plane_blender_z": 0.0,
+    "ground_plane_gltf_y": 0.0
+  },
+  "blend_file": "botanica.blend",
+  "asset_count": 12,
+  "total_triangles": 17601,
+  "total_glb_bytes": 1212552,
+  "assets": [
+    {
+      "asset_id": "palma_caribena_alta",
+      "category": "palmas",
+      "glb_file": "glb/palma_caribena_alta.glb",
+      "glb_bytes": 180688,
+      "vertices": 1863,
+      "triangles": 2310,
+      "bbox_m": {
+        "min": [
+          -2.6243,
+          0.0,
+          -2.4737
+        ],
+        "max": [
+          3.0813,
+          7.3883,
+          3.2688
+        ],
+        "size": [
+          5.7056,
+          7.3883,
+          5.7425
+        ]
+      },
+      "facing_axis": "+Z",
+      "materials": [
+        "palm_bark_base",
+        "palm_bark_ring",
+        "palm_bark_trunk",
+        "palm_crown_fiber",
+        "palm_coconut_ripe",
+        "palm_coconut_green",
+        "palm_rachis",
+        "palm_frond_deep",
+        "palm_frond_mid",
+        "palm_frond_sun"
+      ],
+      "game_mapping": [
+        "tree(..., palm=true) avenidas de la plaza y ejes principales (h=6..8m)",
+        "referencia visual en Puente.png y Mercado.png"
+      ]
+    },
+    {
+      "asset_id": "palma_caribena_inclinada",
+      "category": "palmas",
+      "glb_file": "glb/palma_caribena_inclinada.glb",
+      "glb_bytes": 166720,
+      "vertices": 1704,
+      "triangles": 2096,
+      "bbox_m": {
+        "min": [
+          -2.3755,
+          0.0,
+          -1.0007
+        ],
+        "max": [
+          2.9799,
+          6.1606,
+          4.0869
+        ],
+        "size": [
+          5.3554,
+          6.1606,
+          5.0876
+        ]
+      },
+      "facing_axis": "+Z",
+      "materials": [
+        "palm_bark_base",
+        "palm_bark_ring",
+        "palm_bark_trunk",
+        "palm_crown_fiber",
+        "palm_coconut_ripe",
+        "palm_coconut_green",
+        "palm_rachis",
+        "palm_frond_deep",
+        "palm_frond_mid",
+        "palm_frond_sun"
+      ],
+      "game_mapping": [
+        "tree(..., palm=true) ribera del río (Z=15.8 y Z=26.6), embarcadero y borde de caminos",
+        "silueta arqueada hacia la corriente (+Z en glTF)"
+      ]
+    },
+    {
+      "asset_id": "palma_caribena_joven",
+      "category": "palmas",
+      "glb_file": "glb/palma_caribena_joven.glb",
+      "glb_bytes": 149460,
+      "vertices": 1519,
+      "triangles": 1842,
+      "bbox_m": {
+        "min": [
+          -2.6269,
+          0.0,
+          -1.9444
+        ],
+        "max": [
+          2.1311,
+          4.5683,
+          2.6562
+        ],
+        "size": [
+          4.758,
+          4.5683,
+          4.6006
+        ]
+      },
+      "facing_axis": "+Z",
+      "materials": [
+        "palm_bark_base",
+        "palm_bark_ring",
+        "palm_bark_trunk",
+        "palm_crown_fiber",
+        "palm_coconut_ripe",
+        "palm_coconut_green",
+        "palm_rachis",
+        "palm_frond_deep",
+        "palm_frond_mid",
+        "palm_frond_sun"
+      ],
+      "game_mapping": [
+        "tree(..., palm=true) solares, mercado y afueras de menor porte (h=4..5.5m)"
+      ]
+    },
+    {
+      "asset_id": "flamboyan_plaza_florido",
+      "category": "flamboyan",
+      "glb_file": "glb/flamboyan_plaza_florido.glb",
+      "glb_bytes": 152808,
+      "vertices": 1338,
+      "triangles": 2412,
+      "bbox_m": {
+        "min": [
+          -5.3047,
+          0.0,
+          -4.1966
+        ],
+        "max": [
+          3.9762,
+          7.7539,
+          4.8264
+        ],
+        "size": [
+          9.2809,
+          7.7539,
+          9.023
+        ]
+      },
+      "facing_axis": "+Z",
+      "materials": [
+        "flamboyan_bark_dark",
+        "flamboyan_bark_warm",
+        "flamboyan_pod",
+        "flamboyan_foliage_deep",
+        "flamboyan_foliage_sun",
+        "flamboyan_blossom_crimson",
+        "flamboyan_blossom_flame"
+      ],
+      "game_mapping": [
+        "tree(-3.3, -2, 5.8, false, true): árbol rojo protagonista junto al pozo central",
+        "Direccion.md: 'Al cruzar el puente se ve primero la sombra de un árbol rojo'"
+      ]
+    },
+    {
+      "asset_id": "flamboyan_copa_abierta",
+      "category": "flamboyan",
+      "glb_file": "glb/flamboyan_copa_abierta.glb",
+      "glb_bytes": 121952,
+      "vertices": 1071,
+      "triangles": 1932,
+      "bbox_m": {
+        "min": [
+          -4.0774,
+          0.0,
+          -4.5436
+        ],
+        "max": [
+          4.0857,
+          6.7175,
+          3.1016
+        ],
+        "size": [
+          8.1631,
+          6.7175,
+          7.6452
+        ]
+      },
+      "facing_axis": "+Z",
+      "materials": [
+        "flamboyan_bark_dark",
+        "flamboyan_bark_warm",
+        "flamboyan_pod",
+        "flamboyan_foliage_deep",
+        "flamboyan_foliage_sun",
+        "flamboyan_blossom_crimson",
+        "flamboyan_blossom_flame"
+      ],
+      "game_mapping": [
+        "árbol de floración intermedia para bordes de la plaza, campanario y mercado"
+      ]
+    },
+    {
+      "asset_id": "flamboyan_verde_sombra",
+      "category": "flamboyan",
+      "glb_file": "glb/flamboyan_verde_sombra.glb",
+      "glb_bytes": 110068,
+      "vertices": 1007,
+      "triangles": 1820,
+      "bbox_m": {
+        "min": [
+          -4.9112,
+          0.0,
+          -4.7078
+        ],
+        "max": [
+          3.2347,
+          6.9129,
+          3.7423
+        ],
+        "size": [
+          8.1459,
+          6.9129,
+          8.4501
+        ]
+      },
+      "facing_axis": "+Z",
+      "materials": [
+        "flamboyan_bark_dark",
+        "flamboyan_bark_warm",
+        "flamboyan_foliage_deep",
+        "flamboyan_foliage_sun"
+      ],
+      "game_mapping": [
+        "tree(..., palm=false, fire=false): árboles de sombra verde en calles secundarias y afueras"
+      ]
+    },
+    {
+      "asset_id": "platanera_macolla_racimo",
+      "category": "plataneras",
+      "glb_file": "glb/platanera_macolla_racimo.glb",
+      "glb_bytes": 159204,
+      "vertices": 1737,
+      "triangles": 2278,
+      "bbox_m": {
+        "min": [
+          -1.57,
+          0.0,
+          -1.301
+        ],
+        "max": [
+          1.5723,
+          2.9736,
+          1.649
+        ],
+        "size": [
+          3.1423,
+          2.9736,
+          2.95
+        ]
+      },
+      "facing_axis": "+Z",
+      "materials": [
+        "banana_stem_base",
+        "banana_stem_sheath",
+        "banana_midrib",
+        "banana_leaf_deep",
+        "banana_leaf_mid",
+        "banana_leaf_sun",
+        "banana_fruit_gold",
+        "banana_fruit_green",
+        "banana_bellota"
+      ],
+      "game_mapping": [
+        "solares traseros de las casas (house() patio trasero Z=-2.45..-3.6) y huertos",
+        "Direccion.md: 'Los plátanos aquí dan sombra en los solares'"
+      ]
+    },
+    {
+      "asset_id": "platanera_solar_joven",
+      "category": "plataneras",
+      "glb_file": "glb/platanera_solar_joven.glb",
+      "glb_bytes": 84568,
+      "vertices": 932,
+      "triangles": 1151,
+      "bbox_m": {
+        "min": [
+          -1.4042,
+          0.0,
+          -0.9985
+        ],
+        "max": [
+          0.9397,
+          2.5124,
+          1.4427
+        ],
+        "size": [
+          2.3439,
+          2.5124,
+          2.4412
+        ]
+      },
+      "facing_axis": "+Z",
+      "materials": [
+        "banana_stem_base",
+        "banana_stem_sheath",
+        "banana_leaf_sun",
+        "banana_midrib",
+        "banana_leaf_deep",
+        "banana_leaf_mid"
+      ],
+      "game_mapping": [
+        "bordes de jardines, arriates y rincones de solares junto a las casas"
+      ]
+    },
+    {
+      "asset_id": "canto_rodado_grande",
+      "category": "cantos",
+      "glb_file": "glb/canto_rodado_grande.glb",
+      "glb_bytes": 12064,
+      "vertices": 162,
+      "triangles": 320,
+      "bbox_m": {
+        "min": [
+          -0.5851,
+          0.0,
+          -0.4704
+        ],
+        "max": [
+          0.5851,
+          0.6236,
+          0.4704
+        ],
+        "size": [
+          1.1702,
+          0.6236,
+          0.9408
+        ]
+      },
+      "facing_axis": "+Z",
+      "materials": [
+        "canto_ivory_sun",
+        "canto_limestone_warm",
+        "canto_wet_base"
+      ],
+      "game_mapping": [
+        "cantos blancos grandes del cauce del río (Z=16.9..25.1, Puente.png)",
+        "Direccion.md: 'cantos claros y un río que deje leer su fondo'"
+      ]
+    },
+    {
+      "asset_id": "canto_rodado_mediano",
+      "category": "cantos",
+      "glb_file": "glb/canto_rodado_mediano.glb",
+      "glb_bytes": 5948,
+      "vertices": 42,
+      "triangles": 80,
+      "bbox_m": {
+        "min": [
+          -0.3319,
+          0.0,
+          -0.2814
+        ],
+        "max": [
+          0.3319,
+          0.3802,
+          0.2814
+        ],
+        "size": [
+          0.6638,
+          0.3802,
+          0.5628
+        ]
+      },
+      "facing_axis": "+Z",
+      "materials": [
+        "canto_limestone_warm",
+        "canto_river_cool",
+        "canto_wet_base"
+      ],
+      "game_mapping": [
+        "instanciación masiva de cantos de río y ribera (pebble en game.js)"
+      ]
+    },
+    {
+      "asset_id": "formacion_orilla_rocas",
+      "category": "cantos",
+      "glb_file": "glb/formacion_orilla_rocas.glb",
+      "glb_bytes": 48920,
+      "vertices": 456,
+      "triangles": 880,
+      "bbox_m": {
+        "min": [
+          -1.0029,
+          0.0,
+          -0.6775
+        ],
+        "max": [
+          1.0029,
+          0.86,
+          0.6775
+        ],
+        "size": [
+          2.0058,
+          0.86,
+          1.355
+        ]
+      },
+      "facing_axis": "+Z",
+      "materials": [
+        "canto_ivory_sun",
+        "canto_limestone_warm",
+        "canto_wet_base",
+        "canto_river_cool",
+        "canto_moss_crevice"
+      ],
+      "game_mapping": [
+        "grupos escultóricos de ribera, estribos de los tres puentes y embarcadero oriental"
+      ]
+    },
+    {
+      "asset_id": "piedras_cauce_sendero",
+      "category": "cantos",
+      "glb_file": "glb/piedras_cauce_sendero.glb",
+      "glb_bytes": 20152,
+      "vertices": 252,
+      "triangles": 480,
+      "bbox_m": {
+        "min": [
+          -0.7656,
+          0.0,
+          -0.6319
+        ],
+        "max": [
+          0.7656,
+          0.2164,
+          0.6319
+        ],
+        "size": [
+          1.5312,
+          0.2164,
+          1.2638
+        ]
+      },
+      "facing_axis": "+Z",
+      "materials": [
+        "canto_ivory_sun",
+        "canto_river_cool",
+        "canto_wet_base",
+        "canto_limestone_warm"
+      ],
+      "game_mapping": [
+        "piedras bajas de cauce somero, bordes de sendero, entorno del pozo y lavanderas"
+      ]
+    }
+  ]
+}
