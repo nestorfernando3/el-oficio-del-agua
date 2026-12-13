@@ -6,6 +6,8 @@ import { createCap3Chapter, CAP3_SLUG } from './chapters/cap-03-vigilia-de-los-n
 import { CAP3_REPARTO } from './chapters/cap-03-vigilia-de-los-nombres/narrativa.js'
 import { createCap4Chapter, CAP4_SLUG } from './chapters/cap-04-tiempo-detenido/index.js'
 import { CAP4_REPARTO } from './chapters/cap-04-tiempo-detenido/narrativa.js'
+import { createCap5Chapter, CAP5_SLUG } from './chapters/cap-05-tren-amarillo/index.js'
+import { CAP5_REPARTO } from './chapters/cap-05-tren-amarillo/narrativa.js'
 import { createPostFX } from './postfx.js'
 import { createLivingWorld } from './habitantes.js'
 import { createAudio } from './audio.js'
@@ -1807,6 +1809,12 @@ const CHAPTER_CAST_EXTRAS = {
     person.lugar,
     person.epigrafe,
   ]),
+  [CAP5_SLUG]: CAP5_REPARTO.map((person) => [
+    person.id,
+    person.nombre || person.nombreCorto,
+    person.lugar,
+    person.epigrafe,
+  ]),
 }
 
 let portraits
@@ -2794,6 +2802,8 @@ const cap3 = createCap3Chapter(chapterCtx)
 registerChapterModule(CAP3_SLUG, cap3)
 const cap4 = createCap4Chapter(chapterCtx)
 registerChapterModule(CAP4_SLUG, cap4)
+const cap5 = createCap5Chapter(chapterCtx)
+registerChapterModule(CAP5_SLUG, cap5)
 
 function tick(now) {
   if (firstFrameMs === null) firstFrameMs = performance.now()
@@ -3168,7 +3178,7 @@ function tick(now) {
 
 if (typeof window !== 'undefined') {
   window.__MACONDO_TELEMETRY__ = {
-    mode: _bundle ? 'modular' : 'offline',
+    mode: _bundle && _bundle.manifest ? 'modular' : 'offline',
     bootStartMs: (_bundle && _bundle.bootStartMs) || performance.now(),
     getFirstFrameMs: () => firstFrameMs,
     getRenderInfo: () => {
@@ -3186,6 +3196,7 @@ if (typeof window !== 'undefined') {
     getCap2State: () => cap2.getState(),
     getCap3State: () => cap3.getState(),
     getCap4State: () => cap4.getState(),
+    getCap5State: () => cap5.getState(),
     getChapterState: (slug) => getChapterModule(slug)?.getState?.() || null,
     selectChapter: (slug) => enterChapter(slug),
     openChronicle,

@@ -1,5 +1,5 @@
-// Render the fourteen game meshes (Épocas I–IV) in one 7x2 contact sheet, using the campaign's
-// materials and per-character dynamic framing so wide/tall hats (e.g. El remero, Melchor) never clip.
+// Render the sixteen game meshes (Épocas I–V) in one crisp 4x4 contact sheet (1600x2000),
+// using the campaign's materials and per-character dynamic framing so wide/tall hats never clip.
 const fs = require('fs')
 const path = require('path')
 const { chromium } = require('playwright')
@@ -24,6 +24,8 @@ const names = [
   'mateo',
   'coronel',
   'soledad',
+  'maquinista',
+  'proyeccionista',
 ]
 const labels = [
   'El viajero',
@@ -40,6 +42,8 @@ const labels = [
   'Mateo',
   'El Platero',
   'Soledad',
+  'El Maquinista',
+  'La Proyeccionista',
 ]
 const all = require('./empaquetar.cjs')()
 const cast = Object.fromEntries(names.map((n) => [n, all[n]]))
@@ -55,7 +59,7 @@ const code = buildSync({
     import * as T from 'three'
     import {inhabitant} from './modelos.js'
     const gl=new T.WebGLRenderer({antialias:true})
-    gl.setSize(2800,1000)
+    gl.setSize(1600,2000)
     document.body.prepend(gl.domElement)
     const scene=new T.Scene()
     const sun=new T.DirectionalLight(0xffeee2,2.24)
@@ -67,8 +71,8 @@ const code = buildSync({
     gl.setScissorTest(true)
     const people=${JSON.stringify(names)}.map(n=>inhabitant(scene,n,0,0))
     const aspect=400/500
-    const yaws=[.23,.13,-.17,-.12,.19,.12,-.11,-.14,.16,-.15,.14,-.16,.15,-.13]
-    const bgs=[0x1b3f41,0x173139,0x254747,0x183637,0x1f3d42,0x173139,0x254747,0x183637,0x1b2e52,0x1c4146,0x1a2748,0x1f3d42,0x2b241c,0x20383a]
+    const yaws=[.23,.13,-.17,-.12,.19,.12,-.11,-.14,.16,-.15,.14,-.16,.15,-.13,.14,-.15]
+    const bgs=[0x1b3f41,0x173139,0x254747,0x183637,0x183637,0x254747,0x173139,0x1b3f41,0x1b2e52,0x1c4146,0x1a2748,0x1f3d42,0x2b241c,0x20383a,0x1c344a,0x2d2432]
     people.forEach(({root,head},i)=>{
        people.forEach((actor,j)=>actor.root.visible=i===j)
        root.rotation.y=Math.PI+yaws[i]
@@ -91,7 +95,8 @@ const code = buildSync({
        const maxSafeY=topY-halfH+0.008
        const centerY=Math.max(idealY,maxSafeY)
        cam.position.set(centerX,centerY,6)
-       const x=(i%7)*400,y=i<7?500:0
+       const col=i%4,row=Math.floor(i/4)
+       const x=col*400,y=(3-row)*500
        gl.setViewport(x,y,400,500)
        gl.setScissor(x,y,400,500)
        scene.background=new T.Color(bgs[i])
@@ -109,12 +114,12 @@ const code = buildSync({
     args: ['--enable-unsafe-swiftshader', '--no-sandbox'],
   })
   try {
-    const page = await b.newPage({ viewport: { width: 2800, height: 1000 } })
+    const page = await b.newPage({ viewport: { width: 1600, height: 2000 } })
     const errors = []
     page.on('pageerror', (e) => errors.push(e.message))
     await page.context().setOffline(true)
     await page.setContent(
-      `<style>body{margin:0;background:#0b2324;color:#fff2cf}canvas{display:block}main{position:absolute;inset:0;display:grid;grid-template-columns:repeat(7,1fr);grid-template-rows:1fr 1fr}div{text-align:center;display:flex;align-items:end;justify-content:center;font:32px Georgia,serif;padding-bottom:28px;background:linear-gradient(transparent 66%,#061717e6)}</style><main>${labels.map((n) => '<div>' + n + '</div>').join('')}</main>`,
+      `<style>body{margin:0;background:#0b2324;color:#fff2cf}canvas{display:block}main{position:absolute;inset:0;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,1fr)}div{text-align:center;display:flex;align-items:end;justify-content:center;font:28px Georgia,serif;padding-bottom:26px;background:linear-gradient(transparent 66%,#061717e6)}</style><main>${labels.map((n) => '<div>' + n + '</div>').join('')}</main>`,
     )
     await page.addScriptTag({ content: code })
     assert.deepEqual(errors, [])

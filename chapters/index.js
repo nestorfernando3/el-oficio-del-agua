@@ -65,8 +65,8 @@ export const CHRONICLE_CHAPTERS = [
     summary:
       'Un silbato metálico parte la tarde: llegan el tren amarillo, las proyecciones de feria y una lluvia dorada que cambia para siempre el pulso del pueblo.',
     motifs: ['Estación del tren', 'Lluvia de flores', 'Cinematógrafo', 'Choque de mundos'],
-    status: 'upcoming',
-    available: false,
+    status: 'playable',
+    available: true,
     chunkUrl: './chapters/cap-05-tren-amarillo.json',
   },
   {

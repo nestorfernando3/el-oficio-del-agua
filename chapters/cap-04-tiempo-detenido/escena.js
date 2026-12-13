@@ -593,14 +593,24 @@ export function mountCap4Scene({
     return g
   }
 
-  // Galerías de arcos coloniales enmarcando las 4 fachadas del barrio (siempre fuera de rutas caminables)
+  // Galerías de arcos coloniales enmarcando un claustro porticado continuo alrededor del patio y el reloj
+  // (100% fuera de las rutas caminables de estaciones y pruebas)
   const archPlacements = [
     [-34, 22.0, PI], // Respaldo de sombra tras el Corredor de las Cartas
     [-46.5, -10.5, PI / 2], // Ala oeste norte flanqueando el Patio Secreto
     [-46.5, 10.5, PI / 2], // Ala oeste sur flanqueando el Patio Secreto
-    [6.5, -14.0, -PI / 2], // Galería oriental norte
-    [6.5, 12.0, -PI / 2], // Galería oriental sur
-    [-8.0, -32.5, 0], // Fachada colonial al noreste del reloj
+    [-41.2, -24.8, PI / 3], // Esquina noroeste tras la Platería
+    [-32.6, -32.5, 0], // Claustro norte-oeste enmarcando la Torre del Reloj
+    [-26.8, -32.5, 0], // Claustro norte-centro-oeste flanqueando el Reloj
+    [-13.2, -32.5, 0], // Claustro norte-centro-este flanqueando el Reloj
+    [-7.4, -32.5, 0], // Claustro norte-este continuando la arquería
+    [-1.8, -32.5, 0], // Remate noreste del claustro
+    [-2.0, -24.5, -PI / 2], // Ala derecha del claustro (norte)
+    [-2.0, -18.5, -PI / 2], // Ala derecha del claustro (centro-norte)
+    [-2.0, -12.5, -PI / 2], // Ala derecha del claustro (centro)
+    [-2.0, -6.5, -PI / 2], // Ala derecha del claustro (frente a la fuente)
+    [6.5, -14.0, -PI / 2], // Galería oriental exterior norte
+    [6.5, 12.0, -PI / 2], // Galería oriental exterior sur
   ]
   for (const [ax, az, ary] of archPlacements) {
     placePropSafe(root, 'corredor_arcos_solar', ax, 0, az, 1, ary, buildFallbackArchway)
@@ -664,28 +674,102 @@ export function mountCap4Scene({
     root.add(lg)
   }
 
-  // Macetones de barro con trinitarias magenta-terracota en las esquinas de los senderos
+  // Macetones de barro (maceta_terracota_begonia) con trinitarias magenta-terracota a lo largo del claustro y senderos
+  const mBougainBright = trackMat(
+    new T.MeshStandardMaterial({ color: 0xd93872, roughness: 0.72, metalness: 0.02 }),
+  )
   const planterCoords = [
     [-27, 10],
     [-13, 10],
-    [-27, -20],
-    [-13, -20],
+    [-25.4, -19.5],
+    [-14.6, -19.5],
     [-38, 12],
     [-38, -11],
+    [-24.2, -29.8],
+    [-15.8, -29.8],
+    [-30.0, -29.8],
+    [-10.0, -29.8],
+    [-4.6, -21.5],
+    [-4.6, -15.5],
+    [-4.6, -9.5],
+    [-4.6, -3.2],
   ]
-  for (const [px, pz] of planterCoords) {
+  const potGeoFallback = trackGeo(new T.CylinderGeometry(0.46, 0.32, 0.62, 10))
+  const bushGeo = trackGeo(new T.DodecahedronGeometry(0.56, 1))
+  const bloomGeoA = trackGeo(new T.DodecahedronGeometry(0.3, 0))
+  const bloomGeoB = trackGeo(new T.DodecahedronGeometry(0.24, 0))
+  for (let i = 0; i < planterCoords.length; i++) {
+    const [px, pz] = planterCoords[i]
     const pg = new T.Group()
     pg.position.set(px, 0, pz)
-    const pot = new T.Mesh(trackGeo(new T.CylinderGeometry(0.46, 0.32, 0.62, 10)), mTerracotta)
-    pot.position.y = 0.31
-    const bush = new T.Mesh(trackGeo(new T.DodecahedronGeometry(0.62, 1)), mFoliage)
-    bush.position.y = 0.92
-    const bloomA = new T.Mesh(trackGeo(new T.DodecahedronGeometry(0.32, 0)), mBougain)
-    bloomA.position.set(0.28, 1.24, 0.18)
-    const bloomB = new T.Mesh(trackGeo(new T.DodecahedronGeometry(0.28, 0)), mBougain)
-    bloomB.position.set(-0.26, 1.18, -0.16)
-    pg.add(pot, bush, bloomA, bloomB)
+    if (typeof prop === 'function' && checkModel('maceta_terracota_begonia')) {
+      prop(pg, 'maceta_terracota_begonia', 0, 0, 0, 1.32, i * 0.9)
+    } else {
+      const pot = new T.Mesh(potGeoFallback, mTerracotta)
+      pot.position.y = 0.31
+      pg.add(pot)
+    }
+    const bush = new T.Mesh(bushGeo, mFoliage)
+    bush.position.y = 0.86
+    bush.scale.set(1.05, 0.88, 1.05)
+    const bloomA = new T.Mesh(bloomGeoA, mBougain)
+    bloomA.position.set(0.26, 1.18, 0.16)
+    const bloomB = new T.Mesh(bloomGeoB, mBougainBright)
+    bloomB.position.set(-0.24, 1.14, -0.14)
+    const bloomC = new T.Mesh(bloomGeoB, mBougain)
+    bloomC.position.set(0.04, 1.32, -0.22)
+    pg.add(bush, bloomA, bloomB, bloomC)
     root.add(pg)
+  }
+
+  // Palmas caribeñas altas e inclinadas + plataneras enmarcando el claustro y la torre del reloj
+  const palmPlacements = [
+    ['palma_caribena_alta', -35.8, -30.5, 1.12, 0.4],
+    ['palma_caribena_inclinada', -24.8, -34.2, 1.04, 2.2],
+    ['palma_caribena_inclinada', -15.2, -34.2, 1.06, -0.85],
+    ['palma_caribena_alta', -4.2, -30.5, 1.14, 1.5],
+    ['palma_caribena_alta', -40.8, -21.2, 1.06, 0.9],
+    ['palma_caribena_inclinada', -38.8, -9.2, 0.98, 1.85],
+    ['palma_caribena_alta', -39.5, 13.0, 1.06, 2.7],
+    ['palma_caribena_inclinada', -0.4, -21.5, 1.04, -1.9],
+    ['palma_caribena_alta', -0.4, -9.5, 1.1, 0.65],
+    ['palma_caribena_inclinada', -4.8, 1.5, 0.96, -2.4],
+  ]
+  const palmTrunkGeo = trackGeo(new T.CylinderGeometry(0.14, 0.22, 6.2, 7))
+  const palmCrownGeo = trackGeo(new T.DodecahedronGeometry(1.75, 1))
+  for (const [modelId, px, pz, sc, ry] of palmPlacements) {
+    placePropSafe(root, modelId, px, 0, pz, sc, ry, () => {
+      const g = new T.Group()
+      const tr = new T.Mesh(palmTrunkGeo, mDarkWood)
+      tr.position.y = 3.1
+      const cr = new T.Mesh(palmCrownGeo, mFoliage)
+      cr.position.y = 6.3
+      cr.scale.set(1.2, 0.55, 1.2)
+      g.add(tr, cr)
+      return g
+    })
+  }
+  for (const [bx, bz, ry] of [
+    [-35.2, -28.8, 0.5],
+    [-4.8, -28.6, -0.7],
+  ]) {
+    if (typeof prop === 'function' && checkModel('platanera_macolla_racimo')) {
+      prop(root, 'platanera_macolla_racimo', bx, 0, bz, 1.08, ry)
+    }
+  }
+
+  // Bancas coloniales caribeñas (banca_plaza_caribena) a lo largo del perímetro del patio
+  const benchPlacements = [
+    [-13.8, -6.0, -PI / 2],
+    [-13.8, 3.2, -PI / 2],
+    [-10.8, -29.4, 0],
+    [-29.2, -29.4, 0],
+    [-36.5, 8.5, PI / 2],
+  ]
+  for (const [bx, bz, bry] of benchPlacements) {
+    if (typeof prop === 'function' && checkModel('banca_plaza_caribena')) {
+      prop(root, 'banca_plaza_caribena', bx, 0, bz, 1, bry)
+    }
   }
 
   // Haces diagonales de luz solar ámbar cayendo sobre el patio detenido

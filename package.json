@@ -1,6 +1,6 @@
 {
   "name": "oficio-del-agua",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "description": "Macondo · El oficio del agua — juego narrativo 3D WebGL 2 de software libre en homenaje al realismo mágico caribeño.",
   "main": "game.js",
   "scripts": {

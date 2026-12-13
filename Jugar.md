@@ -70,6 +70,17 @@ En **Crónica de épocas** puedes entrar libremente a la **Época IV**, donde el
 
 Con los tres oficios y el *Sello de la Filigrana* en tu cuaderno, acércate a la **Fuente del Patio Quieto** y pulsa **E** para cerrar la Época IV. Su avance se conserva aparte en `macondo-cronica-v1`.
 
+## Época V · El tren amarillo y el salitre
+
+Desde **Crónica de épocas** puedes entrar libremente a la **Época V**, en la planicie oriental del ferrocarril junto a **El Maquinista** y **La Proyeccionista**:
+
+- **Semáforo de la Vía:** alinea los desvíos y calibra la presión de vapor con El Maquinista para despejar la línea.
+- **Carpa del Cinematógrafo:** gira la manivela y enfoca la proyección con La Proyeccionista sobre la lona.
+- **Quiosco de Flores Amarillas:** reúne los ramos de flores doradas que caen al mediodía sobre el andén.
+- **Cabina del Proyector · La Cabina del Cinematógrafo:** entra a la sala interior y orienta el *Lente del Río*, el *Carrete de las Flores* y el *Obturador del Tren* con **E** para obtener el *Sello del Cinematógrafo*.
+
+Con los tres oficios y el *Sello del Cinematógrafo*, acércate al **Andén del Tren Amarillo** y pulsa **E** para encender el faro y cerrar la Época V. Su avance se conserva aparte en `macondo-cronica-v1`.
+
 ## Sonido, calidad gráfica y guardado
 
 El icono de altavoz en la esquina superior activa o silencia la banda sonora caribeña original y el paisaje sonoro espacial del río, las aves y los oficios. En el menú de pausa (**Esc**) puedes cambiar la **Calidad visual** entre **Alta** (mapeo fílmico y resplandor HDR) y **Estándar** (rendimiento ligero en equipos modestos), volver al puente o iniciar una partida nueva con confirmación.

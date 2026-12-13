@@ -1,5 +1,6 @@
 const fs = require('fs')
 const path = require('path')
+const zlib = require('zlib')
 const assert = require('node:assert/strict')
 const esbuild = require('esbuild')
 
@@ -121,6 +122,17 @@ function buildModularPages() {
       'coronel',
       'soledad',
     ],
+    'cap-05-tren-amarillo': [
+      'locomotora_tren_amarillo',
+      'estacion_anden_madera',
+      'carpa_cinematografo',
+      'proyector_manivela_cine',
+      'torre_agua_ferrocarril',
+      'semaforo_via_ferrea',
+      'quiosco_flores_amarillas',
+      'maquinista',
+      'proyeccionista',
+    ],
   }
 
   const assignedToExtra = new Set()
@@ -231,6 +243,82 @@ function buildModularPages() {
   )
 }
 
+const SYNC_GUNZIP_SRC = `function _gunzip(u8){
+  let n=u8.length,f=u8[3],bp=10;
+  if(f&4)bp+=2+(u8[bp]|(u8[bp+1]<<8));
+  if(f&8)while(u8[bp++]);
+  if(f&16)while(u8[bp++]);
+  if(f&2)bp+=2;
+  const end=n-8,isize=(u8[n-4]|(u8[n-3]<<8)|(u8[n-2]<<16)|(u8[n-1]<<24))>>>0;
+  let out=new Uint8Array(isize||65536),op=0,bb=0,bc=0;
+  const bits=(k)=>{while(bc<k){bb|=u8[bp++]<<bc;bc+=8}const v=bb&((1<<k)-1);bb>>>=k;bc-=k;return v};
+  const mkTbl=(lens)=>{
+    let mb=0;for(let i=0;i<lens.length;i++)if(lens[i]>mb)mb=lens[i];
+    if(!mb)return{t:new Int32Array(1),m:0,b:1};
+    const bl=new Int32Array(mb+1),nc=new Int32Array(mb+1);
+    for(let i=0;i<lens.length;i++)if(lens[i])bl[lens[i]]++;
+    for(let b=1,c=0;b<=mb;b++){c=(c+bl[b-1])<<1;nc[b]=c}
+    const sz=1<<mb,t=new Int32Array(sz);
+    for(let s=0;s<lens.length;s++){
+      const l=lens[s];if(!l)continue;
+      let c=nc[l]++,r=0;
+      for(let i=0;i<l;i++){r=(r<<1)|(c&1);c>>>=1}
+      const e=(l<<16)|s,st=1<<l;
+      for(let j=r;j<sz;j+=st)t[j]=e;
+    }
+    return{t,m:sz-1,b:mb};
+  };
+  const dec=(tbl)=>{
+    while(bc<tbl.b&&bp<end){bb|=u8[bp++]<<bc;bc+=8}
+    const e=tbl.t[bb&tbl.m],l=e>>>16;
+    bb>>>=l;bc-=l;return e&65535;
+  };
+  const fl=new Uint8Array(288);
+  fl.fill(8,0,144);fl.fill(9,144,256);fl.fill(7,256,280);fl.fill(8,280,288);
+  const fLit=mkTbl(fl),fDist=mkTbl(new Uint8Array(32).fill(5));
+  const ORD=[16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15];
+  const LB=[3,4,5,6,7,8,9,10,11,13,15,17,19,23,27,31,35,43,51,59,67,83,99,115,131,163,195,227,258];
+  const LE=[0,0,0,0,0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,3,4,4,4,4,5,5,5,5,0];
+  const DB=[1,2,3,4,5,7,9,13,17,25,33,49,65,97,129,193,257,385,513,769,1025,1537,2049,3073,4097,6145,8193,12289,16385,24577];
+  const DE=[0,0,0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10,10,11,11,12,12,13,13];
+  const grow=(need)=>{if(op+need<=out.length)return;const nxt=new Uint8Array(Math.max(out.length*2,op+need));nxt.set(out);out=nxt};
+  for(;;){
+    const fin=bits(1),bt=bits(2);
+    if(bt===0){
+      bp-=bc>>3;bb=0;bc=0;
+      const len=u8[bp]|(u8[bp+1]<<8);bp+=4;
+      grow(len);out.set(u8.subarray(bp,bp+len),op);bp+=len;op+=len;
+    }else{
+      let lt=fLit,dt=fDist;
+      if(bt===2){
+        const hl=bits(5)+257,hd=bits(5)+1,hc=bits(4)+4,cl=new Uint8Array(19);
+        for(let i=0;i<hc;i++)cl[ORD[i]]=bits(3);
+        const ct=mkTbl(cl),al=new Uint8Array(hl+hd);
+        for(let i=0;i<hl+hd;){
+          const s=dec(ct);
+          if(s<16)al[i++]=s;
+          else if(s===16){const r=3+bits(2),v=al[i-1];al.fill(v,i,i+r);i+=r}
+          else if(s===17){i+=3+bits(3)}
+          else{i+=11+bits(7)}
+        }
+        lt=mkTbl(al.subarray(0,hl));dt=mkTbl(al.subarray(hl));
+      }
+      for(;;){
+        const s=dec(lt);
+        if(s<256){grow(1);out[op++]=s}
+        else if(s===256)break;
+        else{
+          const li=s-257,len=LB[li]+(LE[li]?bits(LE[li]):0),di=dec(dt),dist=DB[di]+(DE[di]?bits(DE[di]):0);
+          grow(len);
+          for(let i=0;i<len;i++){out[op]=out[op-dist];op++}
+        }
+      }
+    }
+    if(fin)break;
+  }
+  return out.subarray(0,op);
+}`
+
 function buildOfflineSingleFile() {
   const assets = {
     ...readDataMap('assets', ['.jpg', '.jpeg', '.webp', '.png']),
@@ -240,10 +328,21 @@ function buildOfflineSingleFile() {
   const art = readDataMap('assets/art', ['.webp', '.jpg', '.jpeg', '.png'])
   const audio = readDataMap('assets/audio', ['.mp3', '.ogg', '.wav'])
 
+  const modelosJson = JSON.stringify(modelos)
+  const modelosGzBuf = zlib.gzipSync(Buffer.from(modelosJson, 'utf8'), { level: 9 })
+  const modelosGzB64 = modelosGzBuf.toString('base64')
+
+  // Build-time byte-for-byte verification of our synchronous RFC 1951 gunzip decoder
+  const testGunzip = new Function(`${SYNC_GUNZIP_SRC}; return _gunzip;`)()
+  const roundTripped = Buffer.from(testGunzip(new Uint8Array(modelosGzBuf))).toString('utf8')
+  assert.equal(roundTripped, modelosJson, 'Sync gunzip round-trip mismatch on MODELOS')
+
+  const gunzipMin = esbuild.transformSync(SYNC_GUNZIP_SRC, { minify: true }).code.trim()
+
   const js = esbuild.buildSync({
     entryPoints: ['game.js'],
     define: {
-      MODELOS: JSON.stringify(modelos),
+      MODELOS: 'globalThis.__MACONDO_BUNDLE__.MODELOS',
       ASSETS: JSON.stringify(assets),
       ART: JSON.stringify(art),
       AUDIO: JSON.stringify(audio),
@@ -253,6 +352,8 @@ function buildOfflineSingleFile() {
     write: false,
     legalComments: 'inline',
   }).outputFiles[0].text
+
+  const offlineBoot = `(()=>{${gunzipMin}const _b=atob("${modelosGzB64}"),_u=new Uint8Array(_b.length);for(let i=0;i<_b.length;i++)_u[i]=_b.charCodeAt(i);globalThis.__MACONDO_BUNDLE__={MODELOS:JSON.parse(new TextDecoder().decode(_gunzip(_u)))}})();\n`
 
   const menus = fs
     .readFileSync('menus.css', 'utf8')
@@ -265,7 +366,7 @@ function buildOfflineSingleFile() {
     .readFileSync('page.html', 'utf8')
     .replace('/*MENUS*/', () => menus + '\n/*' + licenses + '*/')
     .replace('<body>', '<body><!--' + threeLicense + '-->')
-    .replace('/*GAME*/', () => js.replaceAll('</script', '<\\/script'))
+    .replace('/*GAME*/', () => `${offlineBoot}${js.replaceAll('</script', '<\\/script')}`)
 
   fs.writeFileSync('Macondo.html', html)
   const bytes = Buffer.byteLength(html)
@@ -274,7 +375,7 @@ function buildOfflineSingleFile() {
   assert(mb <= 45, `Macondo.html exceeds 45 MB hard budget (${mb.toFixed(2)} MB)`)
 
   console.log(
-    `Built Macondo.html (${formatMB(bytes)} MB) · GLBs: ${Object.keys(modelos).length} · ASSETS: ${Object.keys(assets).length} · ART: ${Object.keys(art).length} · AUDIO: ${Object.keys(audio).length}`,
+    `Built Macondo.html (${formatMB(bytes)} MB, MODELOS gzip ${formatMB(Buffer.byteLength(modelosGzB64))} MB b64 vs ${formatMB(Buffer.byteLength(modelosJson))} MB raw) · GLBs: ${Object.keys(modelos).length} · ASSETS: ${Object.keys(assets).length} · ART: ${Object.keys(art).length} · AUDIO: ${Object.keys(audio).length}`,
   )
 }
 

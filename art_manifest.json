@@ -238,5 +238,41 @@
     "width": 1200,
     "height": 1100,
     "bytes": 307648
+  },
+  "cap5_tren_amarillo": {
+    "path": "assets/art/cap5_tren_amarillo.webp",
+    "width": 640,
+    "height": 400,
+    "bytes": 94970
+  },
+  "cap5_cinematografo": {
+    "path": "assets/art/cap5_cinematografo.webp",
+    "width": 640,
+    "height": 400,
+    "bytes": 78276
+  },
+  "cap5_flores_amarillas": {
+    "path": "assets/art/cap5_flores_amarillas.webp",
+    "width": 640,
+    "height": 400,
+    "bytes": 95956
+  },
+  "cap5_sala_proyeccion": {
+    "path": "assets/art/cap5_sala_proyeccion.webp",
+    "width": 640,
+    "height": 400,
+    "bytes": 69422
+  },
+  "cap5_final_tren": {
+    "path": "assets/art/cap5_final_tren.webp",
+    "width": 960,
+    "height": 540,
+    "bytes": 165040
+  },
+  "cap5_mapa_estacion": {
+    "path": "assets/art/cap5_mapa_estacion.webp",
+    "width": 1200,
+    "height": 1100,
+    "bytes": 292948
   }
 }

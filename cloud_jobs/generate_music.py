@@ -118,6 +118,17 @@ TRACKS = [
         "fallback_style": "talleres",
         "target_loop_sec": 19.2,
     },
+    {
+        "id": "musica_tren",
+        "seed": 4517,
+        "prompt": (
+            "Festive syncopated Colombian Caribbean brass band and cumbia pulse with "
+            "steam locomotive brush rhythm, warm accordion waltz and sunny tropical horn "
+            "fanfare, vivid midday celebration, purely instrumental, no vocals"
+        ),
+        "fallback_style": "tren",
+        "target_loop_sec": 19.2,
+    },
 ]
 
 
@@ -291,6 +302,12 @@ def soft_caribbean_perc(dur: float, sr: int, kind: str = "tambora", vel: float =
     if kind == "tambora":
         body = np.sin(2.0 * np.pi * (128.0 + 48.0 * np.exp(-t * 28.0)) * t) * np.exp(-t * 14.0)
         return body * vel
+    elif kind == "tambora_rim":
+        wood = (
+            np.sin(2.0 * np.pi * 640.0 * t) * np.exp(-t * 34.0)
+            + 0.55 * np.sin(2.0 * np.pi * 1180.0 * t) * np.exp(-t * 48.0)
+        )
+        return wood * vel
     elif kind == "clave":
         wood = (
             np.sin(2.0 * np.pi * 1680.0 * t) * np.exp(-t * 42.0)
@@ -473,6 +490,106 @@ def clock_escapement_tick(sr: int, is_tock: bool = False, vel: float = 0.24, rng
     click = signal.lfilter(b, a, click) * 0.55
     atk = 1.0 - np.exp(-t / 0.0008)
     return (metal + wood + click) * atk * vel
+
+
+def steam_brush_chug(dur: float, sr: int, accent: bool = False, vel: float = 0.16, rng=None) -> np.ndarray:
+    """Rhythmic steam-locomotive brush chug synced with Caribbean cumbia pulse."""
+    rng = rng or np.random.default_rng()
+    n = max(1, int(dur * sr))
+    t = np.arange(n, dtype=np.float64) / sr
+    noise = rng.standard_normal(n)
+    lo = 1400.0 if accent else 2100.0
+    hi = 6800.0 if accent else 7600.0
+    b, a = signal.butter(
+        2,
+        [clamp_norm_freq(lo, sr), clamp_norm_freq(hi, sr)],
+        btype="band",
+    )
+    hiss = signal.lfilter(b, a, noise)
+    atk_t = 0.012 if accent else 0.008
+    dec_r = 16.0 if accent else 26.0
+    env = np.minimum(1.0, t / atk_t) * np.exp(-t * dec_r)
+    if accent:
+        puff = np.sin(2.0 * np.pi * 165.0 * t) * np.exp(-t * 24.0) * 0.22
+        return (hiss * env + puff) * vel
+    return hiss * env * vel
+
+
+def accordion_lead_note(freq: float, dur: float, sr: int, vel: float = 0.28) -> np.ndarray:
+    """Bright festive vallenato/coastal single-reed musette accordion lead note."""
+    n = max(1, int(dur * sr))
+    t = np.arange(n, dtype=np.float64) / sr
+    nyq = sr * 0.46
+    env = np.minimum(1.0, t / 0.025) * np.minimum(1.0, (dur - t) / max(0.055, dur * 0.22))
+    env = np.clip(env, 0.0, 1.0)
+    y = np.zeros(n, dtype=np.float64)
+    harmonics = [(1, 1.0), (2, 0.58), (3, 0.34), (4, 0.20), (5, 0.11), (6, 0.06)]
+    for det in (0.9974, 1.0028):
+        for h, amp in harmonics:
+            fh = freq * det * h
+            if fh < nyq:
+                y += amp * np.sin(2.0 * np.pi * fh * t)
+    y /= 2.3
+    b_lp, a_lp = signal.butter(2, clamp_norm_freq(3600.0, sr), btype="low")
+    y = signal.lfilter(b_lp, a_lp, y)
+    return y * env * vel
+
+
+def tropical_brass_note(freq: float, dur: float, sr: int, vel: float = 0.30) -> np.ndarray:
+    """Warm coastal Colombian brass-band cornet / flugelhorn note with brassy bloom."""
+    n = max(1, int(dur * sr))
+    t = np.arange(n, dtype=np.float64) / sr
+    nyq = sr * 0.46
+
+    glide = freq * (1.0 - 0.018 * np.exp(-t / 0.028))
+    vib = 1.0 + np.clip((t - 0.12) / 0.25, 0.0, 1.0) * 0.008 * np.sin(2.0 * np.pi * 5.6 * t)
+    phase = 2.0 * np.pi * np.cumsum(glide * vib) / sr
+
+    bloom = np.minimum(1.0, t / 0.065)
+    y = np.zeros(n, dtype=np.float64)
+    brass_h = [
+        (1, 1.00, 0.0),
+        (2, 0.78, 0.2),
+        (3, 0.56, 0.4),
+        (4, 0.38, 0.6),
+        (5, 0.24, 0.8),
+        (6, 0.14, 1.0),
+        (7, 0.07, 1.0),
+    ]
+    for h, amp, b_wt in brass_h:
+        if freq * h < nyq:
+            mod = (1.0 - b_wt) + b_wt * bloom
+            y += amp * mod * np.sin(h * phase + 0.15 * h)
+    y /= 2.1
+
+    b_lp, a_lp = signal.butter(2, clamp_norm_freq(3400.0, sr), btype="low")
+    y_lp = signal.lfilter(b_lp, a_lp, y)
+    b_fm, a_fm = signal.butter(
+        2,
+        [clamp_norm_freq(880.0, sr), clamp_norm_freq(2300.0, sr)],
+        btype="band",
+    )
+    y_fm = signal.lfilter(b_fm, a_fm, y_lp)
+
+    env = np.minimum(1.0, t / 0.032) * np.minimum(1.0, (dur - t) / max(0.06, dur * 0.22))
+    env = np.clip(env, 0.0, 1.0)
+    return (y_lp + 0.32 * y_fm) * env * vel
+
+
+def tuba_bajo_note(freq: float, dur: float, sr: int, vel: float = 0.36) -> np.ndarray:
+    """Bouncy coastal brass-band bombardino / tuba bass pulse."""
+    n = max(1, int(dur * sr))
+    t = np.arange(n, dtype=np.float64) / sr
+    atk = np.minimum(1.0, t / 0.022)
+    rel = np.minimum(1.0, (dur - t) / max(0.06, dur * 0.30))
+    env = np.clip(atk * rel, 0.0, 1.0) * np.exp(-t * 1.4)
+    y = (
+        1.00 * np.sin(2.0 * np.pi * freq * t)
+        + 0.54 * np.sin(2.0 * np.pi * (freq * 2.0) * t + 0.2) * np.exp(-t * 2.2)
+        + 0.24 * np.sin(2.0 * np.pi * (freq * 3.0) * t + 0.4) * np.exp(-t * 3.8)
+        + 0.09 * np.sin(2.0 * np.pi * (freq * 4.0) * t) * np.exp(-t * 5.5)
+    )
+    return (y / 1.55) * env * vel
 
 
 def apply_chamber_reverb(L: np.ndarray, R: np.ndarray, sr: int, wet: float = 0.28, decay_s: float = 1.7) -> np.ndarray:
@@ -917,6 +1034,110 @@ def synthesize_fallback_track(style: str, total_dur: float, sr: int, seed: int) 
         add_note(L, R, fl, 0, pan=0.18)
 
         stereo = apply_chamber_reverb(L, R, sr, wet=0.31, decay_s=1.80)
+
+    elif style == "tren":
+        # Cap. 5 — Época V: El tren amarillo y el salitre
+        # Syncopated tropical brass-band/cumbia pulse + steam-rhythm brushes & festive accordion waltz
+        progression = [
+            (36, 43, [60, 64, 67, 69, 72]),
+            (43, 38, [59, 62, 67, 69, 74]),
+            (45, 40, [60, 64, 67, 69, 72]),
+            (41, 43, [60, 65, 69, 71, 74]),
+            (36, 43, [60, 64, 67, 72, 76]),
+            (40, 45, [59, 64, 68, 71, 74]),
+            (38, 45, [60, 62, 65, 69, 72]),
+            (43, 38, [59, 62, 65, 67, 71]),
+        ]
+        bar_dur = 2.4
+        beat3 = bar_dur / 3.0
+        sub12 = bar_dur / 12.0
+
+        for b_idx in range(int(total_dur / bar_dur) + 1):
+            t_bar = b_idx * bar_dur
+            if t_bar >= total_dur - 0.10:
+                break
+            root_m, fifth_m, ch = progression[b_idx % len(progression)]
+
+            bass_hits = [
+                (0.00, root_m, 0.56, 0.40),
+                (0.60, fifth_m, 0.36, 0.30),
+                (1.20, root_m, 0.48, 0.36),
+                (1.80, fifth_m, 0.42, 0.32),
+            ]
+            for off_s, bm, bd, bvel in bass_hits:
+                tn = t_bar + off_s
+                if tn < total_dur - 0.12:
+                    tb = tuba_bajo_note(midi_to_hz(bm), bd, sr, vel=bvel)
+                    add_note(L, R, tb, int(tn * sr), pan=-0.06)
+
+            for k in range(12):
+                tn = t_bar + k * sub12
+                if tn >= total_dur - 0.08:
+                    break
+                is_acc = (k in (0, 4, 8))
+                chug = steam_brush_chug(0.18, sr, accent=is_acc, vel=0.17 if is_acc else 0.095, rng=rng)
+                add_note(L, R, chug, int(tn * sr), pan=0.36 if (k % 2 == 0) else -0.32)
+
+                if k in (0, 6):
+                    tam = soft_caribbean_perc(0.24, sr, kind="tambora", vel=0.25 if k == 0 else 0.18, rng=rng)
+                    add_note(L, R, tam, int(tn * sr), pan=-0.16)
+                if k in (3, 9):
+                    rim = soft_caribbean_perc(0.12, sr, kind="tambora_rim", vel=0.14, rng=rng)
+                    add_note(L, R, rim, int(tn * sr), pan=0.24)
+                if k in (2, 5, 8, 11):
+                    mk = soft_caribbean_perc(0.12, sr, kind="maraca", vel=0.09, rng=rng)
+                    add_note(L, R, mk, int(tn * sr), pan=0.44)
+
+            for b_slot, dur_f, avel in [(beat3 * 0.95, 0.62, 0.16), (beat3 * 1.95, 0.68, 0.15)]:
+                tn_a = t_bar + b_slot
+                if tn_a < total_dur - 0.18:
+                    acc = acoustic_accordion_chord(ch[:4], min(dur_f, total_dur - tn_a), sr, vel=avel, rng=rng)
+                    add_note(L, R, acc, int(tn_a * sr), pan=-0.30)
+
+            for k_off, ci in [(0.40, 1), (1.00, 3), (1.60, 2), (2.20, 4)]:
+                tn_g = t_bar + k_off
+                if tn_g < total_dur - 0.14:
+                    g = karplus_strong_nylon(midi_to_hz(ch[ci]), 0.85, sr, vel=0.20, bright=0.64, rng=rng)
+                    add_note(L, R, g, int(tn_g * sr), pan=-0.42)
+
+            if b_idx % 4 == 0 and t_bar + 0.20 < total_dur - 0.25:
+                bell = celesta_water_bell(midi_to_hz(84), 1.6, sr, vel=0.14)
+                add_note(L, R, bell, int((t_bar + 0.20) * sr), pan=0.48)
+
+        acc_mel = [
+            (0.20, 76, 0.38), (0.60, 79, 0.52), (1.20, 81, 0.42), (1.60, 79, 0.56),
+            (2.60, 77, 0.42), (3.00, 74, 0.56), (3.80, 79, 0.60),
+            (5.00, 76, 0.45), (5.40, 72, 0.52), (6.00, 76, 0.42), (6.40, 79, 0.58),
+            (7.40, 81, 0.52), (8.00, 79, 0.42), (8.60, 77, 0.55),
+            (9.80, 76, 0.42), (10.20, 79, 0.50), (10.80, 84, 0.55), (11.40, 81, 0.50),
+            (12.20, 79, 0.44), (12.60, 76, 0.50), (13.20, 80, 0.58), (13.80, 76, 0.48),
+            (14.60, 77, 0.48), (15.20, 81, 0.52), (15.80, 77, 0.48), (16.40, 74, 0.48),
+            (17.00, 79, 0.48), (17.60, 77, 0.44), (18.20, 74, 0.46), (18.80, 76, 0.45),
+            (19.40, 76, 0.38), (19.80, 79, 0.52), (20.40, 81, 0.42), (20.80, 79, 0.56),
+        ]
+        for st, m, d in acc_mel:
+            if st < total_dur - 0.12:
+                al = accordion_lead_note(midi_to_hz(m), d, sr, vel=0.25)
+                add_note(L, R, al, int(st * sr), pan=-0.20)
+                al2 = accordion_lead_note(midi_to_hz(m - 4 if m in (76, 80, 84) else m - 3), d * 0.92, sr, vel=0.13)
+                add_note(L, R, al2, int(st * sr), pan=-0.34)
+
+        brass_calls = [
+            (1.80, 72, 0.42), (2.20, 74, 0.45), (4.00, 79, 0.58),
+            (6.60, 76, 0.40), (7.00, 79, 0.42), (8.80, 83, 0.62),
+            (9.60, 79, 0.50), (10.80, 84, 0.65), (13.60, 80, 0.62),
+            (16.00, 77, 0.44), (16.60, 81, 0.46), (18.40, 79, 0.64),
+            (21.00, 72, 0.42), (21.40, 74, 0.45),
+        ]
+        for st, m, d in brass_calls:
+            if st < total_dur - 0.14:
+                br = tropical_brass_note(midi_to_hz(m), d, sr, vel=0.29)
+                add_note(L, R, br, int(st * sr), pan=0.28)
+                if m in (79, 80, 83, 84):
+                    br2 = tropical_brass_note(midi_to_hz(m - 5), d * 0.94, sr, vel=0.17)
+                    add_note(L, R, br2, int((st + 0.01) * sr), pan=0.14)
+
+        stereo = apply_chamber_reverb(L, R, sr, wet=0.24, decay_s=1.35)
 
     else:  # patio — ethereal nocturnal solo harp, felt piano & water bell lullaby
         chords = [
