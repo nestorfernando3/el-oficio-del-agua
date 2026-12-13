@@ -85,16 +85,61 @@ function buildModularPages() {
     if (file.endsWith('.woff2')) fontBytes += fs.statSync(full).size
   }
 
-  // 2. Write Cap. 1 packed model chunk (<= 15 MB hard budget)
-  const cap1ChunkRel = 'chapters/cap-01-aldea-del-agua.json'
-  const cap1Json = JSON.stringify(modelos)
-  fs.writeFileSync(path.join('dist', cap1ChunkRel), cap1Json)
-  const cap1Bytes = Buffer.byteLength(cap1Json)
-  const cap1MB = cap1Bytes / (1024 * 1024)
-  assert(
-    cap1MB <= 15,
-    `Modular chapter chunk ${cap1ChunkRel} exceeds 15 MB hard budget: ${cap1MB.toFixed(2)} MB`,
-  )
+  // 2. Partition GLBs into reusable per-chapter modular chunks (<= 15 MB hard budget each).
+  // Cap. 1 stays first in manifest.chapters so the initial boot loader only fetches Cap. 1.
+  const CHAPTER_MODEL_GROUPS = {
+    'cap-02-caravana-del-hielo': [
+      'carpa_caravana_feria',
+      'cofre_hielo_cristal',
+      'imanes_lingotes_carro',
+      'lupa_solar_pedestal',
+      'taller_alquimista_mesa',
+      'astrolabio_esfera_armilar',
+      'farol_caravana_arco',
+      'melchor',
+      'candelaria',
+    ],
+  }
+
+  const assignedToExtra = new Set()
+  const extraChapterDefs = []
+  for (const [slug, names] of Object.entries(CHAPTER_MODEL_GROUPS)) {
+    const chunkModels = {}
+    for (const name of names) {
+      if (modelos[name]) {
+        chunkModels[name] = modelos[name]
+        assignedToExtra.add(name)
+      }
+    }
+    if (Object.keys(chunkModels).length > 0) {
+      extraChapterDefs.push({ slug, models: chunkModels })
+    }
+  }
+
+  const cap1Models = {}
+  for (const [name, val] of Object.entries(modelos)) {
+    if (!assignedToExtra.has(name)) cap1Models[name] = val
+  }
+
+  const chapterDefs = [{ slug: 'cap-01-aldea-del-agua', models: cap1Models }, ...extraChapterDefs]
+  const manifestChapters = []
+  for (const { slug, models: chunkModels } of chapterDefs) {
+    const chunkRel = `chapters/${slug}.json`
+    const chunkJson = JSON.stringify(chunkModels)
+    fs.writeFileSync(path.join('dist', chunkRel), chunkJson)
+    const bytes = Buffer.byteLength(chunkJson)
+    const mb = bytes / (1024 * 1024)
+    assert(
+      mb <= 15,
+      `Modular chapter chunk ${chunkRel} exceeds 15 MB hard budget: ${mb.toFixed(2)} MB`,
+    )
+    manifestChapters.push({
+      slug,
+      modelsUrl: './' + chunkRel,
+      bytes,
+      models: Object.keys(chunkModels).length,
+    })
+  }
 
   const manifest = {
     version: pkg.version,
@@ -102,13 +147,7 @@ function buildModularPages() {
     ASSETS: distAssets,
     ART: distArt,
     AUDIO: distAudio,
-    chapters: [
-      {
-        slug: 'cap-01-aldea-del-agua',
-        modelsUrl: './' + cap1ChunkRel,
-        bytes: cap1Bytes,
-      },
-    ],
+    chapters: manifestChapters,
   }
   fs.writeFileSync('dist/manifest.json', JSON.stringify(manifest))
 
@@ -162,8 +201,11 @@ function buildModularPages() {
   const coreMB = coreBytes / (1024 * 1024)
   assert(coreMB < 2.0, `Modular core exceeds 2.00 MB hard budget: ${coreMB.toFixed(2)} MB`)
 
+  const chunkSummary = manifestChapters
+    .map((c) => `${c.slug} ${formatMB(c.bytes)} MB (${c.models} GLBs)`)
+    .join(' · ')
   console.log(
-    `Built dist/ modular · core ${formatMB(coreBytes)} MB (< 2.00 MB) · cap-01 chunk ${formatMB(cap1Bytes)} MB (<= 15.00 MB) · GLBs: ${Object.keys(modelos).length} · ASSETS: ${Object.keys(distAssets).length} · ART: ${Object.keys(distArt).length} · AUDIO: ${Object.keys(distAudio).length}`,
+    `Built dist/ modular · core ${formatMB(coreBytes)} MB (< 2.00 MB) · chunks: ${chunkSummary} (<= 15.00 MB each) · total GLBs: ${Object.keys(modelos).length} · ASSETS: ${Object.keys(distAssets).length} · ART: ${Object.keys(distArt).length} · AUDIO: ${Object.keys(distAudio).length}`,
   )
 }
 

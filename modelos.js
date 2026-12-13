@@ -248,7 +248,7 @@ export function inhabitant(scene, name, x, z, size = 1) {
   for (const k of [-1, 1]) {
     const suffix = k === -1 ? 'L' : 'R',
       hip = [k * 0.099, 0.878, 0],
-      shoulder = [k * (['viajero', 'saul', 'remero'].includes(name) ? 0.216 : 0.196), 1.36, 0]
+      shoulder = [k * (['viajero', 'saul', 'remero', 'melchor'].includes(name) ? 0.216 : 0.196), 1.36, 0]
     const leg = segment(root, 'thigh' + suffix, hip)
     const arm = segment(root, 'arm' + suffix, shoulder)
     legs.push(leg)
@@ -269,7 +269,7 @@ export function inhabitant(scene, name, x, z, size = 1) {
 
 // Reuse the exact joint hierarchy and materials from the campaign.
 export function gallery(gl) {
-  const rows = [
+  const baseRows = [
     [
       'viajero',
       'El viajero',
@@ -323,22 +323,49 @@ export function gallery(gl) {
   s.add(sun, rim, new T.HemisphereLight(0xe1eeff, 0xffd1bf, 1.31))
   s.background = new T.Color(0x10393a)
   s.environment = createEnvMap(gl)
-  const people = rows.map(([name]) => inhabitant(s, name, 0, 0))
-  const headFrames = people.map(({ root, head }) => {
-    root.rotation.set(0, Math.PI + 0.145, 0)
-    head.rotation.set(0, 0, 0)
-    root.updateMatrixWorld(true)
-    const box = new T.Box3().setFromObject(head)
+
+  const actorCache = new Map()
+  function ensureActor(name) {
+    if (actorCache.has(name)) return actorCache.get(name)
+    const person = inhabitant(s, name, 0, 0)
+    person.root.rotation.set(0, Math.PI + 0.145, 0)
+    person.head.rotation.set(0, 0, 0)
+    person.root.updateMatrixWorld(true)
+    const box = new T.Box3().setFromObject(person.head)
     const minY = Math.min(box.min.y, 1.44)
     const maxY = Math.max(box.max.y, 1.76) + 0.036
     const spanY = maxY - minY
     const spanX = box.max.x - box.min.x + 0.05
-    return {
+    const frame = {
       centerY: Math.max(1.6, maxY - 0.255),
       zoomHalf: Math.min(0.308, Math.max(0.255, spanY * 0.52, spanX * 0.38)),
       cameoHalf: Math.min(0.22, Math.max(0.185, spanY * 0.5, spanX * 0.42)),
     }
-  })
+    const entry = { person, frame }
+    actorCache.set(name, entry)
+    return entry
+  }
+
+  const baseEntries = baseRows.map(([name]) => ensureActor(name))
+  let rows = [...baseRows]
+  let people = baseEntries.map((e) => e.person)
+  let headFrames = baseEntries.map((e) => e.frame)
+
+  function setExtraRows(extraRows = []) {
+    const extras = Array.isArray(extraRows)
+      ? extraRows.filter((row) => Array.isArray(row) && row[0] && hasModel(row[0], 'head'))
+      : []
+    const nextRows = [...baseRows, ...extras]
+    const changed =
+      nextRows.length !== rows.length || nextRows.some((r, idx) => r[0] !== rows[idx]?.[0])
+    rows = nextRows
+    const entries = rows.map(([name]) => ensureActor(name))
+    people = entries.map((e) => e.person)
+    headFrames = entries.map((e) => e.frame)
+    for (const { person } of actorCache.values()) person.root.visible = false
+    if (changed) i = 0
+  }
+
   const ui = document.getElementById('reparto')
   let i = 0,
     angle = 0.145,
@@ -348,9 +375,10 @@ export function gallery(gl) {
     i = (i + rows.length + d) % rows.length
     angle = 0.145
     ui.querySelector('h2').textContent = rows[i][1]
-    ui.querySelector('small').textContent = rows[i][2] + '   ·   ' + (i + 1) + ' / 8'
+    ui.querySelector('small').textContent = rows[i][2] + '   ·   ' + (i + 1) + ' / ' + rows.length
     ui.querySelector('p').textContent = rows[i][3]
-    people.forEach(({ root }, j) => (root.visible = j === i))
+    for (const { person } of actorCache.values()) person.root.visible = false
+    people[i].root.visible = true
   }
   ui.querySelector('#anterior').onclick = () => step(-1)
   ui.querySelector('#siguiente').onclick = () => step(1)
@@ -383,12 +411,14 @@ export function gallery(gl) {
       target.texture.colorSpace = T.SRGBColorSpace
       const prior = gl.getRenderTarget()
       const pixels = new Uint8Array(size * size * 4)
-      const frame = headFrames[id] || { centerY: 1.61, cameoHalf: 0.185 }
+      const baseEntry = baseEntries[id]
+      const frame = baseEntry?.frame || { centerY: 1.61, cameoHalf: 0.185 }
       const ch = frame.cameoHalf
       const camera = new T.OrthographicCamera(-ch, ch, ch, -ch, 0.1, 30)
       camera.position.set(0, frame.centerY, 6)
-      people.forEach(({ root }, j) => (root.visible = j === id))
-      const { root, head, blink } = people[id]
+      for (const { person } of actorCache.values()) person.root.visible = false
+      const { root, head, blink } = baseEntry.person
+      root.visible = true
       root.rotation.y = Math.PI + 0.12
       head.rotation.set(0, 0, 0)
       blink(0)
@@ -406,7 +436,9 @@ export function gallery(gl) {
       cameos.set(id, card)
       return card
     },
-    open() {
+    setExtraRows,
+    open(extraRows = []) {
+      setExtraRows(extraRows)
       zoom = true
       ui.querySelector('#detalle').textContent = 'Cuerpo entero'
       ui.hidden = false

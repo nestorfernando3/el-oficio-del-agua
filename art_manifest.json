@@ -130,5 +130,41 @@
     "width": 512,
     "height": 512,
     "bytes": 121890
+  },
+  "cap2_carpa_hielo": {
+    "path": "assets/art/cap2_carpa_hielo.webp",
+    "width": 640,
+    "height": 400,
+    "bytes": 98022
+  },
+  "cap2_iman_metales": {
+    "path": "assets/art/cap2_iman_metales.webp",
+    "width": 640,
+    "height": 400,
+    "bytes": 86552
+  },
+  "cap2_lupa_solar": {
+    "path": "assets/art/cap2_lupa_solar.webp",
+    "width": 640,
+    "height": 400,
+    "bytes": 88516
+  },
+  "cap2_gabinete_alquimista": {
+    "path": "assets/art/cap2_gabinete_alquimista.webp",
+    "width": 640,
+    "height": 400,
+    "bytes": 104480
+  },
+  "cap2_final_caravana": {
+    "path": "assets/art/cap2_final_caravana.webp",
+    "width": 960,
+    "height": 540,
+    "bytes": 178356
+  },
+  "cap2_mapa_caravana": {
+    "path": "assets/art/cap2_mapa_caravana.webp",
+    "width": 1200,
+    "height": 1100,
+    "bytes": 281148
   }
 }

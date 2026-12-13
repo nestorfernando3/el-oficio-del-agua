@@ -4,8 +4,8 @@ Saga acumulativa de 6 épocas en homenaje de software libre al realismo mágico 
 
 | Orden | `slug` | Título | Eje temático de homenaje | Estado | Tag | Peso chunk | Último QA |
 |---|---|---|---|---|---|---|---|
-| 1 | `cap-01-aldea-del-agua` | La aldea del agua | Las veinte casas, 5 sonidos, 3 encantos, 4 afueras, ciénaga y Patio de las mareas | `done` | `v1.0.0` | `11,20 MB` | `2026-12-12` |
-| 2 | `cap-02-caravana-del-hielo` | La caravana del hielo y el imán | Feria de viajeros, taller alquímico, imanes, lupa solar y astrolabio | `pending` | — | — | — |
+| 1 | `cap-01-aldea-del-agua` | La aldea del agua | Las veinte casas, 5 sonidos, 3 encantos, 4 afueras, ciénaga y Patio de las mareas | `done` | `v1.0.0` (`36dd14b`) | `11,20 MB` | `2026-12-12` |
+| 2 | `cap-02-caravana-del-hielo` | La caravana del hielo y el imán | Feria de viajeros, taller alquímico, imanes, lupa solar y astrolabio | `done` | `v1.1.0` | `3,07 MB` | `2026-12-12` |
 | 3 | `cap-03-vigilia-de-los-nombres` | La vigilia de los nombres | La peste del insomnio y los letreros colgantes para no olvidar el nombre de las cosas | `pending` | — | — | — |
 | 4 | `cap-04-tiempo-detenido` | El tiempo detenido y los talleres | Ecos de guerras civiles, casa ampliada, platería secreta y reloj parado | `pending` | — | — | — |
 | 5 | `cap-05-tren-amarillo` | El tren amarillo y el salitre | Estación periférica, lluvia de flores amarillas, feria/cine y choque de mundos | `pending` | — | — | — |

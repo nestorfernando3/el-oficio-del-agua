@@ -26,8 +26,8 @@ export const CHRONICLE_CHAPTERS = [
     summary:
       'Una caravana llega a la ribera con bloques de hielo, imanes que arrastran metales, lentes solares y mapas del firmamento.',
     motifs: ['Carpa del hielo', 'Taller alquímico', 'Brújula imantada', 'Lupa solar'],
-    status: 'upcoming',
-    available: false,
+    status: 'playable',
+    available: true,
     chunkUrl: './chapters/cap-02-caravana-del-hielo.json',
   },
   {
@@ -164,6 +164,15 @@ export function createChronicleStore() {
         state.unlocked.push(slug)
         save()
       }
+    },
+    setChapterState(slug, data = {}) {
+      if (!CHRONICLE_CHAPTERS.some((c) => c.slug === slug)) return
+      state.chapters[slug] = {
+        ...(state.chapters[slug] || {}),
+        ...(data && typeof data === 'object' ? data : {}),
+      }
+      if (!state.unlocked.includes(slug)) state.unlocked.push(slug)
+      save()
     },
     markCompleted(slug, ending = null) {
       state.chapters[slug] = {

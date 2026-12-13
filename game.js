@@ -1,5 +1,7 @@
 import { geometry, inhabitant, gallery, prop, hasModel, createEnvMap, registerModels } from './modelos.js'
 import { CHRONICLE_CHAPTERS, createChronicleStore, registerChapterModule, getChapterModule } from './chapters/index.js'
+import { createCap2Chapter, CAP2_SLUG } from './chapters/cap-02-caravana-del-hielo/index.js'
+import { CAP2_REPARTO } from './chapters/cap-02-caravana-del-hielo/narrativa.js'
 import { createPostFX } from './postfx.js'
 import { createLivingWorld } from './habitantes.js'
 import { createAudio } from './audio.js'
@@ -32,6 +34,36 @@ const art = (_bundle && _bundle.ART) || ART
 const audioAssets = (_bundle && _bundle.AUDIO) || AUDIO
 const chronicle = createChronicleStore()
 let firstFrameMs = null
+let activeChapter = null
+const loadedModelChunks = new Set(['cap-01-aldea-del-agua'])
+const pendingModelLoads = new Map()
+
+async function ensureChapterModels(slug) {
+  if (!slug || loadedModelChunks.has(slug)) return
+  if (pendingModelLoads.has(slug)) return pendingModelLoads.get(slug)
+  const task = (async () => {
+    if (!_bundle || !_bundle.manifest || !Array.isArray(_bundle.manifest.chapters)) {
+      loadedModelChunks.add(slug)
+      return
+    }
+    const entry = _bundle.manifest.chapters.find((c) => c.slug === slug)
+    if (!entry || !entry.modelsUrl) {
+      loadedModelChunks.add(slug)
+      return
+    }
+    const res = await fetch(entry.modelsUrl)
+    if (!res.ok) throw new Error('chapter chunk ' + slug + ' (' + res.status + ')')
+    const chunk = await res.json()
+    registerModels(chunk)
+    loadedModelChunks.add(slug)
+  })()
+  pendingModelLoads.set(slug, task)
+  try {
+    await task
+  } finally {
+    pendingModelLoads.delete(slug)
+  }
+}
 
 let seed = 831,
   rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647,
@@ -1184,6 +1216,7 @@ try {
 }
 
 function persist() {
+  if (activeChapter?.active) return
   const pos = magic.position
   try {
     localStorage[save] = JSON.stringify({ f: [...found], d: done })
@@ -1206,6 +1239,7 @@ function persist() {
 const audio = createAudio({ audioMap: audioAssets, enabled: sound })
 let lastAudioMode = ''
 function syncAudioMode() {
+  if (activeChapter?.active) return
   const next =
     mode === 'cover'
       ? 'cover'
@@ -1430,6 +1464,7 @@ function modal(id = '', lock = false) {
   required = lock
   keys = {}
   drag = null
+  challenge?.dispose?.()
   challenge = null
   $('#panel').hidden = !menu
   $('#close').hidden = lock
@@ -1608,12 +1643,59 @@ function finale() {
   )
 }
 
+async function enterChapter(slug) {
+  if (!slug) return
+  if (activeChapter?.active && activeChapter.slug === slug && mode === 'village') {
+    modal()
+    return
+  }
+  if (activeChapter?.active && activeChapter.slug !== slug) {
+    activeChapter.leave?.()
+    activeChapter = null
+  }
+  if (slug === 'cap-01-aldea-del-agua') {
+    chronicle.setCurrent(slug)
+    lastAudioMode = ''
+    syncAudioMode()
+    if (!free(p.x, p.z)) {
+      if (
+        returning &&
+        Number.isFinite(returning[0]) &&
+        Number.isFinite(returning[1]) &&
+        free(returning[0], returning[1])
+      ) {
+        p.set(returning[0], 0, returning[1])
+        yaw = returning[2] || 0
+      } else {
+        p.set(0, 0, 23.8)
+        yaw = 0
+      }
+      player.root.rotation.y = yaw
+    }
+    resume()
+    return
+  }
+  const mod = getChapterModule(slug)
+  if (!mod || typeof mod.enter !== 'function') {
+    chronicle.setCurrent('cap-01-aldea-del-agua')
+    resume()
+    return
+  }
+  if (magic.active) magic.leave()
+  await ensureChapterModels(slug)
+  activeChapter = mod
+  chronicle.setCurrent(slug)
+  modal()
+  mod.enter()
+}
+
 function openChronicle() {
   if (required) return
   modal('chronicle')
   sfx.pageTurn()
   const box = $('#chronicle')
   const st = chronicle.getState()
+  const activeSlug = activeChapter?.active ? activeChapter.slug : st.current
   const cap1Done = !!ending || !!(st.chapters['cap-01-aldea-del-agua'] && st.chapters['cap-01-aldea-del-agua'].completed)
   box.innerHTML =
     '<h2>Crónica de Macondo</h2>' +
@@ -1622,7 +1704,7 @@ function openChronicle() {
     CHRONICLE_CHAPTERS.map((ch) => {
       const isCap1 = ch.slug === 'cap-01-aldea-del-agua'
       const completed = isCap1 ? cap1Done : !!(st.chapters[ch.slug] && st.chapters[ch.slug].completed)
-      const isCurrent = st.current === ch.slug
+      const isCurrent = activeSlug === ch.slug
       const badge = ch.available
         ? completed
           ? 'Completada'
@@ -1664,24 +1746,32 @@ function openChronicle() {
     const ch = CHRONICLE_CHAPTERS.find((c) => c.slug === slug)
     const actions = card.querySelector('.epoch-actions')
     if (ch && ch.available) {
-      const label =
-        slug === 'cap-01-aldea-del-agua' && mode === 'village'
-          ? 'Seguir en esta época'
-          : started && slug === 'cap-01-aldea-del-agua'
-            ? 'Continuar época'
-            : 'Jugar época'
+      const isPlayingNow =
+        mode === 'village' &&
+        (activeChapter?.active ? activeChapter.slug === slug : slug === 'cap-01-aldea-del-agua')
+      const chData = st.chapters[slug]
+      const hasProgress =
+        slug === 'cap-01-aldea-del-agua'
+          ? started
+          : Boolean(
+              chData &&
+                (chData.completed ||
+                  chData.encanto ||
+                  (Array.isArray(chData.trials) && chData.trials.length > 0)),
+            )
+      const label = isPlayingNow
+        ? 'Seguir en esta época'
+        : hasProgress
+          ? 'Continuar época'
+          : 'Jugar época'
       button(
         actions,
         label,
         () => {
-          chronicle.setCurrent(slug)
-          const mod = getChapterModule(slug)
-          if (mod && typeof mod.enter === 'function') {
-            modal()
-            mod.enter()
-          } else {
-            resume()
-          }
+          enterChapter(slug).catch((err) => {
+            console.error('[chapter]', err)
+            say('No se pudo abrir esta época. Intenta de nuevo.', 4000)
+          })
         },
         true,
       )
@@ -1694,15 +1784,25 @@ function openChronicle() {
 const cronicaBtn = $('#cronica')
 if (cronicaBtn) cronicaBtn.onclick = openChronicle
 
+const CHAPTER_CAST_EXTRAS = {
+  [CAP2_SLUG]: CAP2_REPARTO.map((person) => [
+    person.id,
+    person.nombreCorto || person.nombre,
+    person.lugar,
+    person.epigrafe,
+  ]),
+}
+
 let portraits
 function castView() {
   portraits ??= gallery(gl)
+  const extraCast = activeChapter?.active ? CHAPTER_CAST_EXTRAS[activeChapter.slug] || [] : []
   modal('reparto')
   $('#panel').hidden = true
   $('#hud').hidden = true
   $('#cover').hidden = true
   $('#cerrarReparto').textContent = mode === 'cover' ? 'Volver a la portada' : 'Volver al cuaderno'
-  portraits.open()
+  portraits.open(extraCast)
 }
 $('#rostros').onclick = castView
 $('#cerrarReparto').onclick = () => {
@@ -1722,6 +1822,12 @@ let journalSection = 0
 function journal() {
   if (mode !== 'village' || required) return
   if (menu === 'journal') return modal()
+  if (activeChapter?.active && typeof activeChapter.renderJournal === 'function') {
+    modal('journal')
+    sfx.pageTurn()
+    activeChapter.renderJournal($('#journal'))
+    return
+  }
   if (menu !== 'reparto' && manual !== null)
     journalSection = manual === 0 ? 3 : manual < 6 ? 0 : manual >= 10 ? 1 : 2
   modal('journal')
@@ -1952,7 +2058,8 @@ function result({ win, count, hp, time }) {
 }
 
 function triggerMemoryCall() {
-  if (mode !== 'village' || menu || magic.active) return
+  const inside = magic.active || Boolean(activeChapter?.inEncanto)
+  if (mode !== 'village' || menu || inside) return
   memoryWaveAge = 0.34
   memoryRing.position.set(p.x, p.z > 16.35 && p.z < 25.7 ? 0.22 : 0.11, p.z)
   memoryRing.visible = true
@@ -1971,6 +2078,10 @@ function act() {
     return
   }
   if (menu || mode !== 'village') return
+  if (activeChapter?.active) {
+    activeChapter.act(p)
+    return
+  }
   if (magic.act()) {
     persist()
     return
@@ -2059,6 +2170,10 @@ if (art.mapa_macondo) {
 }
 
 function drawMap() {
+  if (activeChapter?.active && typeof activeChapter.drawMap === 'function') {
+    activeChapter.drawMap($('#atlas'), p)
+    return
+  }
   let c = $('#atlas').getContext('2d')
   c.clearRect(0, 0, 1200, 1100)
   const hasIllustrated = Boolean(mapImg && mapImg.complete && mapImg.naturalWidth > 0)
@@ -2182,6 +2297,10 @@ function drawMap() {
 }
 
 function cover() {
+  if (activeChapter?.active) {
+    activeChapter.leave?.()
+    activeChapter = null
+  }
   if (magic.active) magic.leave()
   document.body.classList.remove('rowing', 'paving')
   mode = 'cover'
@@ -2198,6 +2317,9 @@ function cover() {
 }
 
 function resume() {
+  if (chronicle.getState().current !== 'cap-01-aldea-del-agua') {
+    chronicle.setCurrent('cap-01-aldea-del-agua')
+  }
   const fresh = !started
   mode = 'village'
   practice = false
@@ -2227,7 +2349,9 @@ function pause() {
   modal('help')
   const help = $('#help')
   help.innerHTML =
-    '<h2>Pausa</h2><div class="eyebrow">El oficio del agua</div>' +
+    '<h2>Pausa</h2><div class="eyebrow">' +
+    (activeChapter?.active ? activeChapter.meta?.subtitle || 'Época II' : 'El oficio del agua') +
+    '</div>' +
     (mode === 'court'
       ? '<p>Pisa los relojes dorados y pulsa E para intercambiar las plataformas. Recoge cuatro recuerdos y sal por la puerta.</p>'
       : mode === 'river'
@@ -2266,6 +2390,14 @@ function pause() {
   } else if (mode === 'river') {
     button(row, 'Reiniciar tramo', sail)
     button(row, practice ? 'Portada' : 'Regresar al pueblo', practice ? cover : resume)
+  } else if (activeChapter?.active) {
+    button(row, 'Volver al arco de la feria', () => {
+      if (activeChapter.inEncanto) activeChapter.leaveEncanto?.()
+      activeChapter.enter?.()
+      modal()
+    })
+    button(row, 'Portada', cover)
+    button(row, 'Crónica de épocas', openChronicle)
   } else {
     button(row, 'Volver al puente', () => {
       magic.leave()
@@ -2400,12 +2532,15 @@ onkeydown = (e) => {
     if (k === 'enter' && document.activeElement === document.body) resume()
     return
   }
+  const inside = magic.active || Boolean(activeChapter?.inEncanto)
   if (k === 'escape' && magic.active) magic.leave()
+  else if (k === 'escape' && activeChapter?.inEncanto) activeChapter.leaveEncanto?.()
   else if (k === 'escape' || k === 'h') pause()
   else if (k === 'm' && mode === 'village') panel('map')
   else if (k === 'j') journal()
-  else if (k === 'g' && mode === 'village') say(path.toggle() ? 'Guía encendida' : 'Guía apagada', 1500)
-  else if ((k === ' ' || k === 'v') && mode === 'village' && !magic.active) triggerMemoryCall()
+  else if (k === 'g' && mode === 'village' && !activeChapter?.active)
+    say(path.toggle() ? 'Guía encendida' : 'Guía apagada', 1500)
+  else if ((k === ' ' || k === 'v') && mode === 'village' && !inside) triggerMemoryCall()
   else if (k === 'e') act()
   else if (k === 'r') {
     yaw = 0
@@ -2430,7 +2565,8 @@ gl.domElement.onpointerdown = (e) => {
   gl.domElement.setPointerCapture(e.pointerId)
 }
 gl.domElement.onpointermove = (e) => {
-  if (drag != null && !menu && !magic.active && mode === 'village') {
+  const inside = magic.active || Boolean(activeChapter?.inEncanto)
+  if (drag != null && !menu && !inside && mode === 'village') {
     yaw -= (e.clientX - drag) * 0.006
     drag = e.clientX
   }
@@ -2449,6 +2585,7 @@ for (let b of document.querySelectorAll('[data-key]')) {
 }
 
 function free(x, z) {
+  if (activeChapter?.active) return Boolean(activeChapter.free(x, z))
   if (magic.active) return magic.free(x, z)
   if (abs(x) > 65 || abs(z) > 60 || (z > 16.45 && z < 25.6 && !bridges.some((b) => abs(x - b) < 1.08)))
     return false
@@ -2555,6 +2692,85 @@ function updateAtmosphere(t) {
   }
 }
 
+const chapterCtx = {
+  scene,
+  cam,
+  player,
+  p,
+  contact,
+  sky,
+  sun,
+  hemi,
+  post,
+  prop,
+  hasModel,
+  getTexture,
+  inhabitant,
+  envMap,
+  art,
+  audio,
+  sfx,
+  tone,
+  say,
+  modal,
+  story,
+  storyArtHTML,
+  journal,
+  openChronicle,
+  castView,
+  chronicle,
+  walls,
+  bridges,
+  worldKeys,
+  getYaw: () => yaw,
+  setYaw: (v) => {
+    yaw = v
+  },
+  setPose: (x, z, y = 0) => {
+    p.set(x, 0, z)
+    yaw = y
+    zoom = 1
+    lift = 0
+    player.root.rotation.y = y
+  },
+  setChallenge: (c) => {
+    challenge = c
+  },
+  redrawMap: () => {
+    if (menu === 'map') drawMap()
+  },
+  onEnter: () => {
+    mode = 'village'
+    practice = false
+    keys = {}
+    msgUntil = 0
+    near = -1
+    lift = 0
+    zoom = 1
+    redraw = true
+    path.route(p, null, clock)
+    wings.forEach((o) => (o.visible = false))
+    rain.visible = false
+    endingMotes.visible = false
+    sunbeams.visible = false
+  },
+  onLeave: () => {
+    keys = {}
+    msgUntil = 0
+    near = -1
+    lift = 0
+    lastAudioMode = ''
+    redraw = true
+    sunbeams.visible = true
+  },
+  restoreAtmosphere: () => {
+    updateAtmosphere(clock)
+  },
+}
+
+const cap2 = createCap2Chapter(chapterCtx)
+registerChapterModule(CAP2_SLUG, cap2)
+
 function tick(now) {
   if (firstFrameMs === null) firstFrameMs = performance.now()
   let dt = max(0, min(0.07, (now - prev) * 0.001))
@@ -2581,9 +2797,10 @@ function tick(now) {
   const visionEl = $('#vision')
   if (visionEl && !visionEl.hidden && now > visionUntil) visionEl.hidden = true
 
+  const inside = magic.active || Boolean(activeChapter?.inEncanto)
   syncAudioMode()
   if (sound && !menu) {
-    audio.updateAmbient({ mode, x: p.x, z: p.z, rain: done, inside: magic.active, t })
+    audio.updateAmbient({ mode, x: p.x, z: p.z, rain: activeChapter?.active ? false : done, inside, t })
     if (!audioAssets.musica_pueblo && t >= nextBar) {
       const pattern = [196, 294, 392, 440, 330, 294, 247, 294, 164.81, 247, 330, 392, 494, 440, 294, 247]
       let f = pattern[bar % 16]
@@ -2642,12 +2859,12 @@ function tick(now) {
     lastSave = now
   }
 
-  if (!magic.active) yaw += (down('q') - down('f')) * dt * 1.8
+  if (!inside) yaw += (down('q') - down('f')) * dt * 1.8
 
   // Exact logical movement speed preserved (`4 * dt`, shift `7 * dt`)
   let speed = ((keys.shift ? 7 : 4) * dt) / Math.max(1, Math.hypot(f, r)),
-    dx = magic.active ? r * speed : (r * cos(yaw) - f * sin(yaw)) * speed,
-    dz = magic.active ? -f * speed : (-f * cos(yaw) - r * sin(yaw)) * speed
+    dx = inside ? r * speed : (r * cos(yaw) - f * sin(yaw)) * speed,
+    dz = inside ? -f * speed : (-f * cos(yaw) - r * sin(yaw)) * speed
 
   if (!menu && (f || r)) {
     if (free(p.x + dx, p.z)) p.x += dx
@@ -2656,13 +2873,13 @@ function tick(now) {
     player.root.rotation.y = dt > 0 ? angleLerp(player.root.rotation.y, targetRot, min(1, dt * 14)) : targetRot
     walk += speed * 3.15
     if (walk > step) {
-      const surf = magic.active ? 'indoor' : p.z > 16.35 && p.z < 25.7 ? 'bridge' : 'dirt'
+      const surf = inside ? 'indoor' : p.z > 16.35 && p.z < 25.7 ? 'bridge' : 'dirt'
       sfx.footstep(surf)
       step = walk + pi
     }
   } else walk = step = 0
 
-  p.y = (p.z > 16.35 && p.z < 25.7 ? 0.135 : 0.025) + abs(sin(walk)) * 0.057
+  p.y = (inside ? 0.025 : p.z > 16.35 && p.z < 25.7 ? 0.135 : 0.025) + abs(sin(walk)) * 0.057
   player.legs.forEach((l, i) => {
     let phase = walk + pi * i
     l.rotation.x = walk ? 0.43 * sin(phase) + 0.084 : 0
@@ -2706,7 +2923,7 @@ function tick(now) {
     memorySparks.visible = false
   }
 
-  if (!magic.active) {
+  if (!inside) {
     let dist = 7.55 * zoom,
       tx = sin(yaw),
       tz = cos(yaw)
@@ -2732,164 +2949,194 @@ function tick(now) {
     cam.lookAt(p.x, 1.28 + min(1.34, dist * 0.21) * (1 - lift * 0.7), p.z)
     sky.position.copy(cam.position)
     sky.position.y -= 4
-
-    livingWorld.update(t, dt, { p, found, visits, ending, memoryWave })
-
-    // Yellow butterflies swirl toward routeTarget briefly during Memory Call!
-    const swirl = memoryWave > 0.05 && routeTarget
-    wings.forEach((o, j) => {
-      let i = j % 6,
-        [x, z] = sites[i],
-        a = t * (0.7 + j * 0.006) + j * 2.73
-      if (swirl && j < 18) {
-        const blend = sin(memoryWave * pi)
-        const dirX = routeTarget[0] - p.x
-        const dirZ = routeTarget[1] - p.z
-        const len = Math.max(1, Math.hypot(dirX, dirZ))
-        const ahead = 2.4 + (j / 18) * min(12, len * 0.65)
-        o.visible = true
-        o.position.set(
-          p.x + (dirX / len) * ahead + sin(a * 2.1 + j) * (1.2 - blend * 0.4),
-          1.45 + sin(2 * a + j) * 0.45 + (j % 4) * 0.26,
-          p.z + (dirZ / len) * ahead + cos(a * 2.1 + j) * (1.2 - blend * 0.4),
-        )
-      } else {
-        o.visible = Math.hypot(x - p.x, z - p.z) < 29 && (i ? !found.has(i) : found.size === 5 || j < 13)
-        o.position.set(
-          x + sin(a) * (1 + (j % 3) * 0.39),
-          1.85 + sin(2 * a) * 0.44 + (j % 4) * 0.32,
-          z + cos(a) * 1.34,
-        )
-      }
-      o.rotation.y = a
-      o.rotation.x = 0.27 * sin(a)
-      o.children.forEach((m) => (m.rotation.z = Math.sign(m.position.x) * sin(t * 18 + j) * 1.08))
-    })
-
-    // Update drifting flamboyán petals
-    for (let i = 0; i < petalCount; i++) {
-      const pd = petalData[i]
-      if (pd.onRiver) {
-        const px = ((pd.x + t * pd.speed + 65) % 130) - 65
-        const pz = pd.z + sin(t * 0.9 + pd.phase) * 0.32
-        moteDummy.position.set(px, -0.105, pz)
-        moteDummy.rotation.set(-pi / 2, t * 0.6 + pd.phase, 0)
-        moteDummy.scale.setScalar(1)
-      } else {
-        const fall = (t * pd.speed + pd.phase) % 1
-        moteDummy.position.set(
-          pd.x + sin(t * 1.1 + pd.phase) * 0.7,
-          0.12 + (1 - fall) * 4.4,
-          pd.z + cos(t * 0.8 + pd.phase) * 0.6,
-        )
-        moteDummy.rotation.set(t * 1.7 + pd.phase, t * 1.2, pd.phase)
-        moteDummy.scale.setScalar(sin(fall * pi) * 0.9 + 0.1)
-      }
-      moteDummy.updateMatrix()
-      petalsMesh.setMatrixAt(i, moteDummy.matrix)
-    }
-    petalsMesh.instanceMatrix.needsUpdate = true
-
     water.material.uniforms.clock.value = t
-    rain.visible = done
-    if (done) {
-      drops.forEach(([x, y, z], i) =>
-        rain.setMatrixAt(i, base.matrix.makeScale(1, 3, 1).setPosition(x, (y + t * 1.75) % 12, z)),
-      )
-      rain.instanceMatrix.needsUpdate = true
-    }
 
-    // Bespoke ending particles ('rio' twilight fireflies / 'memoria' rising pink-gold blossoms)
-    endingMotes.visible = ending === 'rio' || ending === 'memoria'
-    if (endingMotes.visible) {
-      endingMotes.material.color.setHex(ending === 'rio' ? 0xffd76b : 0xff94b4)
-      for (let i = 0; i < 120; i++) {
-        const a = i * 2.39996 + t * 0.25
-        if (ending === 'rio') {
-          const rx = -55 + ((i * 9.7) % 110)
-          const rz = 16.2 + (i % 2 ? 9.5 : 0) + sin(t + i) * 1.8
-          const ry = 0.65 + (i % 7) * 0.42 + sin(t * 1.9 + i) * 0.35
-          moteDummy.position.set(rx, ry, rz)
-          moteDummy.scale.setScalar(0.6 + 0.5 * sin(t * 3.2 + i))
-        } else {
-          const corner = [
-            [-9, -9],
-            [9, -9],
-            [-9, 9],
-            [9, 9],
-          ][i % 4]
-          const life = (t * 0.28 + i * 0.17) % 1
-          moteDummy.position.set(
-            corner[0] + cos(a) * (1.2 + life * 4.5),
-            0.3 + life * 5.8,
-            corner[1] + sin(a) * (1.2 + life * 4.5),
+    if (!activeChapter?.active) {
+      livingWorld.update(t, dt, { p, found, visits, ending, memoryWave })
+
+      // Yellow butterflies swirl toward routeTarget briefly during Memory Call!
+      const swirl = memoryWave > 0.05 && routeTarget
+      wings.forEach((o, j) => {
+        let i = j % 6,
+          [x, z] = sites[i],
+          a = t * (0.7 + j * 0.006) + j * 2.73
+        if (swirl && j < 18) {
+          const blend = sin(memoryWave * pi)
+          const dirX = routeTarget[0] - p.x
+          const dirZ = routeTarget[1] - p.z
+          const len = Math.max(1, Math.hypot(dirX, dirZ))
+          const ahead = 2.4 + (j / 18) * min(12, len * 0.65)
+          o.visible = true
+          o.position.set(
+            p.x + (dirX / len) * ahead + sin(a * 2.1 + j) * (1.2 - blend * 0.4),
+            1.45 + sin(2 * a + j) * 0.45 + (j % 4) * 0.26,
+            p.z + (dirZ / len) * ahead + cos(a * 2.1 + j) * (1.2 - blend * 0.4),
           )
-          moteDummy.scale.setScalar(sin(life * pi) * 1.1)
+        } else {
+          o.visible = Math.hypot(x - p.x, z - p.z) < 29 && (i ? !found.has(i) : found.size === 5 || j < 13)
+          o.position.set(
+            x + sin(a) * (1 + (j % 3) * 0.39),
+            1.85 + sin(2 * a) * 0.44 + (j % 4) * 0.32,
+            z + cos(a) * 1.34,
+          )
         }
-        moteDummy.rotation.set(t + i, t * 0.8, 0)
+        o.rotation.y = a
+        o.rotation.x = 0.27 * sin(a)
+        o.children.forEach((m) => (m.rotation.z = Math.sign(m.position.x) * sin(t * 18 + j) * 1.08))
+      })
+
+      // Update drifting flamboyán petals
+      for (let i = 0; i < petalCount; i++) {
+        const pd = petalData[i]
+        if (pd.onRiver) {
+          const px = ((pd.x + t * pd.speed + 65) % 130) - 65
+          const pz = pd.z + sin(t * 0.9 + pd.phase) * 0.32
+          moteDummy.position.set(px, -0.105, pz)
+          moteDummy.rotation.set(-pi / 2, t * 0.6 + pd.phase, 0)
+          moteDummy.scale.setScalar(1)
+        } else {
+          const fall = (t * pd.speed + pd.phase) % 1
+          moteDummy.position.set(
+            pd.x + sin(t * 1.1 + pd.phase) * 0.7,
+            0.12 + (1 - fall) * 4.4,
+            pd.z + cos(t * 0.8 + pd.phase) * 0.6,
+          )
+          moteDummy.rotation.set(t * 1.7 + pd.phase, t * 1.2, pd.phase)
+          moteDummy.scale.setScalar(sin(fall * pi) * 0.9 + 0.1)
+        }
         moteDummy.updateMatrix()
-        endingMotes.setMatrixAt(i, moteDummy.matrix)
+        petalsMesh.setMatrixAt(i, moteDummy.matrix)
       }
-      endingMotes.instanceMatrix.needsUpdate = true
+      petalsMesh.instanceMatrix.needsUpdate = true
+
+      rain.visible = done
+      if (done) {
+        drops.forEach(([x, y, z], i) =>
+          rain.setMatrixAt(i, base.matrix.makeScale(1, 3, 1).setPosition(x, (y + t * 1.75) % 12, z)),
+        )
+        rain.instanceMatrix.needsUpdate = true
+      }
+
+      // Bespoke ending particles ('rio' twilight fireflies / 'memoria' rising pink-gold blossoms)
+      endingMotes.visible = ending === 'rio' || ending === 'memoria'
+      if (endingMotes.visible) {
+        endingMotes.material.color.setHex(ending === 'rio' ? 0xffd76b : 0xff94b4)
+        for (let i = 0; i < 120; i++) {
+          const a = i * 2.39996 + t * 0.25
+          if (ending === 'rio') {
+            const rx = -55 + ((i * 9.7) % 110)
+            const rz = 16.2 + (i % 2 ? 9.5 : 0) + sin(t + i) * 1.8
+            const ry = 0.65 + (i % 7) * 0.42 + sin(t * 1.9 + i) * 0.35
+            moteDummy.position.set(rx, ry, rz)
+            moteDummy.scale.setScalar(0.6 + 0.5 * sin(t * 3.2 + i))
+          } else {
+            const corner = [
+              [-9, -9],
+              [9, -9],
+              [-9, 9],
+              [9, 9],
+            ][i % 4]
+            const life = (t * 0.28 + i * 0.17) % 1
+            moteDummy.position.set(
+              corner[0] + cos(a) * (1.2 + life * 4.5),
+              0.3 + life * 5.8,
+              corner[1] + sin(a) * (1.2 + life * 4.5),
+            )
+            moteDummy.scale.setScalar(sin(life * pi) * 1.1)
+          }
+          moteDummy.rotation.set(t + i, t * 0.8, 0)
+          moteDummy.updateMatrix()
+          endingMotes.setMatrixAt(i, moteDummy.matrix)
+        }
+        endingMotes.instanceMatrix.needsUpdate = true
+      }
+
+      near = encounters.findIndex(([x, z]) => Math.hypot(p.x - x, p.z - z) < 3.35)
+    }
+  }
+
+  let renderTargetScene = scene
+  if (activeChapter?.active) {
+    const cf = activeChapter.update(t, dt, p, yaw) || {}
+    const chInside = Boolean(cf.inside || activeChapter.inEncanto)
+    routeTarget = cf.target || null
+    $('#chapter').textContent = cf.chapterLabel || activeChapter.meta?.subtitle || ''
+    $('#target').textContent = chInside
+      ? 'Acércate y pulsa E'
+      : routeTarget
+        ? routeTarget[2] +
+          '  ·  ' +
+          Math.round(Math.hypot(routeTarget[0] - p.x, routeTarget[1] - p.z)) +
+          ' m'
+        : 'J  ·  Cuaderno'
+    $('#arrow').hidden = chInside || !routeTarget
+    if (routeTarget && !chInside)
+      $('#arrow').style.transform =
+        'rotate(' + (Math.atan2(routeTarget[0] - p.x, p.z - routeTarget[1]) + yaw) + 'rad)'
+    $('#action').hidden = !!menu || !cf.prompt
+    $('#action').textContent = cf.prompt ? 'E   ·   ' + cf.prompt : ''
+    $('#text').hidden = now > msgUntil || !!menu
+    $('#task').textContent = cf.task || ''
+    $('#count').textContent = cf.count || ''
+    if (!chInside) contact.position.set(p.x, p.z > 16.35 && p.z < 25.7 ? 0.135 : 0.019, p.z)
+    renderTargetScene = cf.renderScene || scene
+  } else {
+    const world = magic.update(t),
+      prompt = magic.label()
+    if (!magic.active) {
+      updateAtmosphere(t)
+      routeTarget = choose()
+      path.route(p, routeTarget, t)
+      post.setMood({
+        bloom: ending === 'rio' ? 0.32 : 0.22,
+        threshold: ending === 'rio' ? 0.88 : 1.04,
+        exposure: ending === 'rio' ? 1.0 : 0.98,
+        vignette: 0.16,
+        warmth: 0.06,
+      })
+    } else {
+      post.setMood({ bloom: 0.28, threshold: 0.92, exposure: 1.02, vignette: 0.2, warmth: 0.05 })
     }
 
-    near = encounters.findIndex(([x, z]) => Math.hypot(p.x - x, p.z - z) < 3.35)
+    $('#chapter').textContent = magic.active ? 'Encantos de las casas' : checkpoint()
+    $('#target').textContent = magic.active
+      ? 'Acércate y pulsa E'
+      : routeTarget
+        ? routeTarget[2] +
+          '  ·  ' +
+          Math.round(Math.hypot(routeTarget[0] - p.x, routeTarget[1] - p.z)) +
+          ' m'
+        : 'J  ·  Cuaderno'
+    $('#arrow').hidden = magic.active || !routeTarget
+    if (routeTarget)
+      $('#arrow').style.transform =
+        'rotate(' + (Math.atan2(routeTarget[0] - p.x, p.z - routeTarget[1]) + yaw) + 'rad)'
+    $('#action').hidden = !!menu || (!prompt && (magic.active || near < 0))
+    $('#action').textContent =
+      'E   ·   ' +
+      (prompt ||
+        (near === 0 && stage === 3
+          ? 'Abrir el cauce'
+          : near === 8 && ready() && stage < 3
+            ? 'Embarcar'
+            : encounters[near]?.[2] || ''))
+    $('#text').hidden = now > msgUntil || !!menu
+    $('#task').textContent = magic.active ? magic.goal : objective()
+    $('#count').textContent = magic.active
+      ? magic.score
+      : stage === 3
+        ? ''
+        : ready()
+          ? stage + ' / 3'
+          : found.size + ' / 5'
+    if (!magic.active) contact.position.set(p.x, p.z > 16.35 && p.z < 25.7 ? 0.135 : 0.019, p.z)
+    renderTargetScene = world
   }
-
-  const world = magic.update(t),
-    prompt = magic.label()
-  if (!magic.active) {
-    updateAtmosphere(t)
-    routeTarget = choose()
-    path.route(p, routeTarget, t)
-    post.setMood({
-      bloom: ending === 'rio' ? 0.32 : 0.22,
-      threshold: ending === 'rio' ? 0.88 : 1.04,
-      exposure: ending === 'rio' ? 1.0 : 0.98,
-      vignette: 0.16,
-      warmth: 0.06,
-    })
-  } else {
-    post.setMood({ bloom: 0.28, threshold: 0.92, exposure: 1.02, vignette: 0.2, warmth: 0.05 })
-  }
-
-  $('#chapter').textContent = magic.active ? 'Encantos de las casas' : checkpoint()
-  $('#target').textContent = magic.active
-    ? 'Acércate y pulsa E'
-    : routeTarget
-      ? routeTarget[2] +
-        '  ·  ' +
-        Math.round(Math.hypot(routeTarget[0] - p.x, routeTarget[1] - p.z)) +
-        ' m'
-      : 'J  ·  Cuaderno'
-  $('#arrow').hidden = magic.active || !routeTarget
-  if (routeTarget)
-    $('#arrow').style.transform =
-      'rotate(' + (Math.atan2(routeTarget[0] - p.x, p.z - routeTarget[1]) + yaw) + 'rad)'
-  $('#action').hidden = !!menu || (!prompt && (magic.active || near < 0))
-  $('#action').textContent =
-    'E   ·   ' +
-    (prompt ||
-      (near === 0 && stage === 3
-        ? 'Abrir el cauce'
-        : near === 8 && ready() && stage < 3
-          ? 'Embarcar'
-          : encounters[near]?.[2] || ''))
-  $('#text').hidden = now > msgUntil || !!menu
-  $('#task').textContent = magic.active ? magic.goal : objective()
-  $('#count').textContent = magic.active
-    ? magic.score
-    : stage === 3
-      ? ''
-      : ready()
-        ? stage + ' / 3'
-        : found.size + ' / 5'
-  if (!magic.active) contact.position.set(p.x, p.z > 16.35 && p.z < 25.7 ? 0.135 : 0.019, p.z)
   cam.updateMatrixWorld()
   focus.value.copy(p)
   focus.value.y += 1
   focus.value.applyMatrix4(cam.matrixWorldInverse)
-  post.render(world, cam)
+  post.render(renderTargetScene, cam)
   requestAnimationFrame(tick)
 }
 
@@ -2909,6 +3156,10 @@ if (typeof window !== 'undefined') {
     },
     getActiveChapter: () => chronicle.getState().current,
     getChronicle: () => chronicle.getState(),
+    getPlayerPos: () => ({ x: p.x, y: p.y, z: p.z, yaw }),
+    getCap2State: () => cap2.getState(),
+    getChapterState: (slug) => getChapterModule(slug)?.getState?.() || null,
+    selectChapter: (slug) => enterChapter(slug),
     openChronicle,
     registerChapterModule,
     registerChapterAssets({ models, assets: extraAssets, art: extraArt, audio: extraAudio } = {}) {

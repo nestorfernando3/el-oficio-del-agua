@@ -3,22 +3,29 @@
 Kaggle Cloud Job 2 — Original Colombian Caribbean Soundtrack Generator
 for "Macondo · El oficio del agua".
 
-1. Probes CUDA GPU (`torch.cuda.is_available()` & `nvidia-smi`).
+1. Probes CUDA GPU (`torch.cuda.is_available()` & `nvidia-smi`) unless `--force-dsp`.
 2. When CUDA GPU is active: runs `facebook/musicgen-small` (batched on GPU for
-   fast ~60-90s synthesis) for all 4 magical-realism Colombian Caribbean loops.
+   fast ~60-90s synthesis) for all selected magical-realism Colombian Caribbean loops.
 3. Built-in Resilient Studio Fallback: when CUDA is unavailable (e.g., Kaggle
-   `torch+cpu` container) or if HuggingFace download/generation fails or exceeds
-   budget, composes all 4 pieces via a rich, multi-instrument physical-modeling
-   Colombian Caribbean acoustic synthesizer (Karplus-Strong nylon guitar with
-   wooden body formants + rosewood marimba + breathy portamento gaita flute +
-   concert harp + felt piano + crystalline water bells + stereo chamber reverb).
+   `torch+cpu` container), when `--force-dsp` is passed, or if HuggingFace
+   download/generation fails or exceeds budget, composes pieces via a rich,
+   multi-instrument physical-modeling Colombian Caribbean acoustic synthesizer
+   (Karplus-Strong nylon guitar & concert harp with wooden body formants +
+   rosewood marimba + breathy portamento gaita flute + felt piano + reedy
+   acoustic accordion + crystalline glass/water chimes + stereo chamber reverb).
 4. Masters every track with 2.5s equal-power crossfade seamless looping +
    FFmpeg highpass/lowpass + EBU R128 loudnorm -> compact 64 kbps stereo MP3.
+5. Supports CLI flags (`--out-dir`, `--only`, `--force-dsp`) and `MUSIC_ONLY`
+   env fallback while remaining 100% compatible with zero-arg Kaggle execution.
 """
 
+from __future__ import annotations
+
+import argparse
 import json
 import math
 import os
+import re
 import shutil
 import subprocess
 import time
@@ -29,7 +36,6 @@ import numpy as np
 from scipy import signal
 
 OUT_DIR = Path(os.environ.get("KAGGLE_OUT", "/kaggle/working/out"))
-OUT_DIR.mkdir(parents=True, exist_ok=True)
 
 SR_DEFAULT = 32000
 CROSSFADE_SEC = 2.5
@@ -77,6 +83,17 @@ TRACKS = [
             "warm ambient acoustics, purely instrumental, no drums, no vocals"
         ),
         "fallback_style": "patio",
+        "target_loop_sec": 19.2,
+    },
+    {
+        "id": "musica_caravana",
+        "seed": 4243,
+        "prompt": (
+            "Atmospheric Colombian Caribbean twilight waltz with warm harp arpeggios, "
+            "wooden marimba, subtle acoustic accordion and crystalline glass chimes, "
+            "nostalgic magical realism caravan wonder, purely instrumental, no vocals"
+        ),
+        "fallback_style": "caravana",
         "target_loop_sec": 19.2,
     },
 ]
@@ -268,6 +285,66 @@ def warm_pad_chord(midis: list, dur: float, sr: int, vel: float = 0.12) -> np.nd
     return (y / max(1, len(midis))) * env * vel
 
 
+def acoustic_accordion_chord(midis: list, dur: float, sr: int, vel: float = 0.14, rng=None) -> np.ndarray:
+    """Warm coastal Caribbean free-reed accordion chord with musette detuning & bellows swell."""
+    rng = rng or np.random.default_rng()
+    n = max(1, int(dur * sr))
+    t = np.arange(n, dtype=np.float64) / sr
+    nyq = sr * 0.46
+    # Expressive bellows attack, waltz breath swell, and soft release
+    env = np.minimum(1.0, t / 0.22) * np.minimum(1.0, (dur - t) / 0.34)
+    env = np.clip(env, 0.0, 1.0)
+    env *= 0.84 + 0.16 * np.sin(math.pi * np.clip(t / max(dur, 0.01), 0.0, 1.0))
+
+    y = np.zeros(n, dtype=np.float64)
+    reed_harmonics = [(1, 1.00), (2, 0.50), (3, 0.28), (4, 0.15), (5, 0.08), (6, 0.04)]
+    for i, m in enumerate(midis):
+        f0 = midi_to_hz(m)
+        # Dual-reed subtle Caribbean musette chorus (-4.2 / +4.5 cents)
+        for det in (0.9976, 1.0026):
+            ph0 = (i * 0.61 + det * 3.1) % (2.0 * math.pi)
+            for h, amp in reed_harmonics:
+                fh = f0 * det * h
+                if fh < nyq:
+                    y += amp * np.sin(2.0 * np.pi * fh * t + ph0 * h)
+    y /= max(1.0, len(midis) * 2.2)
+
+    # Warm wooden reed-chamber formant shaping (softens upper buzz, highlights woody 750-1650 Hz body)
+    b_lp, a_lp = signal.butter(2, min(2650.0, nyq) / (sr * 0.5), btype="low")
+    y_warm = signal.lfilter(b_lp, a_lp, y)
+    b_fm, a_fm = signal.butter(2, [680.0 / (sr * 0.5), 1750.0 / (sr * 0.5)], btype="band")
+    y_formant = signal.lfilter(b_fm, a_fm, y_warm)
+
+    # Subtle acoustic bellows air whisper
+    air = rng.standard_normal(n)
+    b_air, a_air = signal.butter(2, [900.0 / (sr * 0.5), 3200.0 / (sr * 0.5)], btype="band")
+    air = signal.lfilter(b_air, a_air, air) * 0.012
+
+    return (y_warm + 0.26 * y_formant + air) * env * vel
+
+
+def crystalline_ice_chime(freq: float, dur: float, sr: int, vel: float = 0.20) -> np.ndarray:
+    """Crystalline glass chime / ice-bell harmonic with shimmering inharmonic partials."""
+    n = max(1, int(dur * sr))
+    t = np.arange(n, dtype=np.float64) / sr
+    nyq = sr * 0.46
+    atk = 1.0 - np.exp(-t / 0.0035)
+    shimmer = 1.0 + 0.065 * np.sin(2.0 * np.pi * 4.6 * t)
+
+    y = np.zeros(n, dtype=np.float64)
+    partials = [
+        (1.000, 1.00, 1.05),
+        (2.003, 0.24, 2.25),
+        (2.756, 0.17, 3.40),
+        (5.404, 0.07, 6.80),
+    ]
+    for mult, amp, decay in partials:
+        fh = freq * mult
+        if fh < nyq:
+            y += amp * np.sin(2.0 * np.pi * fh * t) * np.exp(-t * decay)
+    return y * shimmer * atk * vel
+
+
 def apply_chamber_reverb(L: np.ndarray, R: np.ndarray, sr: int, wet: float = 0.28, decay_s: float = 1.7) -> np.ndarray:
     """Warm colonial courtyard / acoustic chamber stereo FFT convolution reverb."""
     rng = np.random.default_rng(1967)
@@ -447,6 +524,97 @@ def synthesize_fallback_track(style: str, total_dur: float, sr: int, seed: int) 
         add_note(L, R, fl, 0, pan=0.12)
         stereo = apply_chamber_reverb(L, R, sr, wet=0.32, decay_s=1.85)
 
+    elif style == "caravana":
+        # Twilight 3/4 Caribbean waltz in D Dorian / D Major — concert harp arpeggios,
+        # warm rosewood marimba melody, subtle reedy accordion chords & crystalline ice chimes.
+        # 8 bars x 2.4s = 19.2s exact cycle -> bar 8 repeats bar 0 for phase-locked 2.5s crossfade.
+        progression = [
+            # (bass_midi, chord_midis, chime_midis)
+            (38, [50, 57, 62, 64, 65, 69], [81, 86]),  # Bar 0: Dm9 (Dorian dusk)
+            (43, [55, 59, 62, 64, 69, 71], [83, 86]),  # Bar 1: G6/9 (Dorian major IV lift)
+            (48, [55, 59, 62, 64, 67, 71], [83, 88]),  # Bar 2: Cmaj9 (floating caravan wonder)
+            (45, [52, 57, 62, 64, 67, 69], [81, 86]),  # Bar 3: A7sus4 (twilight suspension)
+            (38, [50, 57, 61, 64, 66, 69], [85, 90]),  # Bar 4: Dmaj9 (luminous D major bloom)
+            (47, [54, 59, 61, 62, 66, 69], [83, 88]),  # Bar 5: Bm9 (magical-realism memory)
+            (43, [55, 59, 62, 66, 69, 71], [86, 90]),  # Bar 6: Gmaj9 (saffron-cobalt horizon)
+            (45, [52, 57, 61, 64, 67, 69], [85, 88]),  # Bar 7: A9 (warm turnaround into Dm9)
+        ]
+        bar_dur = 2.4
+        beat = bar_dur / 3.0  # 0.80s (75 BPM graceful 3/4 waltz)
+        eighth = beat * 0.5   # 0.40s
+
+        for b_idx in range(int(total_dur / bar_dur) + 1):
+            t_bar = b_idx * bar_dur
+            if t_bar >= total_dur - 0.12:
+                break
+            bass_m, ch, chimes = progression[b_idx % len(progression)]
+
+            # 1. Resonant concert harp bass root on waltz beat 1 (anchors t=0.0 cleanly)
+            hbass = karplus_strong_nylon(midi_to_hz(bass_m), 2.55, sr, vel=0.35, bright=0.30, rng=rng)
+            add_note(L, R, hbass, int(t_bar * sr), pan=-0.14)
+
+            # 2. Sweeping 3/4 concert harp arpeggios (6 eighth-notes per bar)
+            arp_pattern = [0, 2, 3, 5, 4, 2] if (b_idx % 2 == 0) else [0, 1, 3, 4, 5, 3]
+            for k, ci in enumerate(arp_pattern):
+                jitter = 0.0 if (b_idx == 0 and k == 0) else rng.uniform(-0.007, 0.007)
+                tn = t_bar + k * eighth + jitter
+                if tn < total_dur - 0.12:
+                    vel = 0.30 if k == 0 else (0.24 if k in (2, 4) else 0.19)
+                    hp = karplus_strong_nylon(
+                        midi_to_hz(ch[ci]), 2.45, sr, vel=vel, bright=0.63 + 0.04 * (k % 3), rng=rng
+                    )
+                    add_note(L, R, hp, int(tn * sr), pan=-0.46 + 0.82 * (k / 5.0))
+
+            # 3. Subtle reedy acoustic accordion waltz chord (breathes on beats 2-3)
+            acc_start = t_bar + beat * 0.72
+            if acc_start < total_dur - 0.25:
+                acc_dur = min(bar_dur * 0.78, total_dur - acc_start)
+                acc = acoustic_accordion_chord(ch[1:5], acc_dur, sr, vel=0.14, rng=rng)
+                add_note(L, R, acc, int(acc_start * sr), pan=-0.22)
+
+            # 4. Crystalline glass chimes / ice-bell twilight overtones
+            chime_slots = [(0.50, chimes[0], 0.16, 0.42), (0.833, chimes[1], 0.12, -0.38)]
+            for frac, cm, cvel, cpan in chime_slots:
+                tn_c = t_bar + bar_dur * frac
+                if tn_c < total_dur - 0.20:
+                    ic = crystalline_ice_chime(midi_to_hz(cm), 2.75, sr, vel=cvel)
+                    pan_dir = cpan if (b_idx % 2 == 0) else -cpan
+                    add_note(L, R, ic, int(tn_c * sr), pan=pan_dir)
+
+        # 5. Warm rosewood marimba melody (syncopated 3/4 Caribbean waltz phrasing,
+        #    with bar 8 echoing bar 0 so the 2.5s crossfade loops seamlessly)
+        caravana_marimba = [
+            # Bar 0 (Dm9): D5 - F5 - E5
+            (0.40, 74, 0.85), (1.20, 77, 0.75), (1.60, 76, 0.95),
+            # Bar 1 (G6/9): D5 - B4 - D5 (Dorian sixth highlight)
+            (2.40, 74, 0.95), (3.60, 71, 0.80), (4.00, 74, 0.95),
+            # Bar 2 (Cmaj9): E5 - G5 - E5
+            (4.80, 76, 1.10), (6.00, 79, 0.85), (6.40, 76, 0.95),
+            # Bar 3 (A7sus4): D5 - C5 - D5
+            (7.20, 74, 1.05), (8.40, 72, 0.75), (8.80, 74, 1.05),
+            # Bar 4 (Dmaj9): F#5 - A5 - F#5 (radiant D major bloom)
+            (9.60, 78, 1.15), (10.80, 81, 0.85), (11.20, 78, 0.95),
+            # Bar 5 (Bm9): E5 - D5 - C#5
+            (12.00, 76, 0.95), (13.20, 74, 0.85), (13.60, 73, 0.95),
+            # Bar 6 (Gmaj9): D5 - F#5 - D5
+            (14.40, 74, 1.10), (15.60, 78, 0.85), (16.00, 74, 0.95),
+            # Bar 7 (A9): E5 - C#5 - E5
+            (16.80, 76, 1.05), (18.00, 73, 0.85), (18.40, 76, 0.95),
+            # Bar 8 (Dm9 echo of Bar 0 for phase-aligned seamless loop crossfade)
+            (19.60, 74, 0.85), (20.40, 77, 0.75), (20.80, 76, 0.95),
+        ]
+        for st, m, d in caravana_marimba:
+            if st < total_dur - 0.15:
+                mb = rosewood_marimba(midi_to_hz(m), d, sr, vel=0.35)
+                add_note(L, R, mb, int(st * sr), pan=0.28)
+                # Warm lower-third / lower-fourth marimba double-stop on radiant waltz peaks
+                if m in (77, 78, 79, 81):
+                    interval = 4 if m in (78, 79) else 3
+                    mb2 = rosewood_marimba(midi_to_hz(m - interval), d * 0.88, sr, vel=0.18)
+                    add_note(L, R, mb2, int((st + 0.011) * sr), pan=0.14)
+
+        stereo = apply_chamber_reverb(L, R, sr, wet=0.34, decay_s=2.05)
+
     else:  # patio — ethereal nocturnal solo harp, felt piano & water bell lullaby
         chords = [
             [48, 55, 60, 64, 67, 71],  # Cmaj9
@@ -572,8 +740,12 @@ def compute_stats(stereo: np.ndarray) -> tuple[float, float]:
     return 20.0 * math.log10(rms), 20.0 * math.log10(peak)
 
 
-def try_generate_musicgen_batched() -> tuple[dict, int]:
-    """Generate all 4 tracks in a single batched CUDA T4 forward pass (~60-90s)."""
+def try_generate_musicgen_batched(tracks: list[dict] | None = None) -> tuple[dict, int]:
+    """Generate selected tracks in a single batched CUDA T4 forward pass (~60-90s)."""
+    selected = tracks if tracks is not None else TRACKS
+    if not selected:
+        return {}, SR_DEFAULT
+
     import torch
     print(f"[MUSIC] torch={torch.__version__}, cuda_available={torch.cuda.is_available()}")
     nvsmi = shutil.which("nvidia-smi")
@@ -594,13 +766,14 @@ def try_generate_musicgen_batched() -> tuple[dict, int]:
     sr = int(model.config.audio_encoder.sampling_rate)
     print(f"[MUSIC] Loaded MusicGen in {time.time() - t0:.1f}s (sr={sr}Hz)")
 
-    torch.manual_seed(4201)
-    torch.cuda.manual_seed_all(4201)
-    prompts = [c["prompt"] for c in TRACKS]
+    seed = int(selected[0]["seed"])
+    torch.manual_seed(seed)
+    torch.cuda.manual_seed_all(seed)
+    prompts = [c["prompt"] for c in selected]
     inputs = processor(text=prompts, padding=True, return_tensors="pt").to("cuda")
 
     t1 = time.time()
-    print("[MUSIC] Generating all 4 tracks in parallel batch on T4 GPU (max_new_tokens=1040 -> ~20.8s raw)...")
+    print(f"[MUSIC] Generating {len(selected)} track(s) in parallel batch on T4 GPU (max_new_tokens=1040 -> ~20.8s raw)...")
     with torch.no_grad():
         audio_values = model.generate(
             **inputs,
@@ -612,7 +785,7 @@ def try_generate_musicgen_batched() -> tuple[dict, int]:
     print(f"[MUSIC] Batched GPU generation finished in {time.time() - t1:.1f}s!")
 
     out_map = {}
-    for i, cfg in enumerate(TRACKS):
+    for i, cfg in enumerate(selected):
         raw = audio_values[i, 0].detach().cpu().float().numpy()
         if np.isfinite(raw).all():
             rms_db, peak_db = compute_stats(raw)
@@ -622,21 +795,126 @@ def try_generate_musicgen_batched() -> tuple[dict, int]:
     return out_map, sr
 
 
-def main():
+def parse_only_ids(cli_values: list[str] | None, env_value: str | None) -> list[str] | None:
+    """Parse CSV / whitespace-separated track IDs from --only or MUSIC_ONLY."""
+    raw_items: list[str] = []
+    if cli_values:
+        raw_items = list(cli_values)
+    elif env_value and env_value.strip():
+        raw_items = [env_value]
+    else:
+        return None
+
+    ids: list[str] = []
+    for item in raw_items:
+        for tok in re.split(r"[\s,]+", item.strip()):
+            if tok and tok not in ids:
+                ids.append(tok)
+    return ids or None
+
+
+def resolve_selected_tracks(only_ids: list[str] | None) -> list[dict]:
+    """Return TRACKS filtered by only_ids (preserving canonical TRACKS order)."""
+    if not only_ids:
+        return list(TRACKS)
+    valid_ids = {cfg["id"] for cfg in TRACKS}
+    unknown = [tid for tid in only_ids if tid not in valid_ids]
+    if unknown:
+        valid_list = ", ".join(cfg["id"] for cfg in TRACKS)
+        raise SystemExit(f"[MUSIC] Unknown track ID(s): {', '.join(unknown)}. Valid IDs: {valid_list}")
+    wanted = set(only_ids)
+    return [cfg for cfg in TRACKS if cfg["id"] in wanted]
+
+
+def merge_audio_manifest(manifest_path: Path, new_entries: list[dict], partial: bool) -> dict:
+    """Merge newly mastered entries into existing audio_manifest.json when partial=True."""
+    by_id: dict[str, dict] = {}
+    extra_order: list[str] = []
+
+    if partial and manifest_path.exists():
+        try:
+            existing = json.loads(manifest_path.read_text(encoding="utf-8"))
+            if isinstance(existing, dict) and isinstance(existing.get("tracks"), list):
+                for entry in existing["tracks"]:
+                    if isinstance(entry, dict) and isinstance(entry.get("id"), str):
+                        eid = entry["id"]
+                        by_id[eid] = entry
+                        extra_order.append(eid)
+        except Exception as exc:
+            print(f"[MUSIC] Warning: could not parse existing {manifest_path.name} ({exc!r}); rebuilding manifest")
+
+    for entry in new_entries:
+        by_id[entry["id"]] = entry
+
+    canonical_ids = [cfg["id"] for cfg in TRACKS]
+    ordered_tracks: list[dict] = []
+    seen: set[str] = set()
+    for tid in canonical_ids:
+        if tid in by_id:
+            ordered_tracks.append(by_id[tid])
+            seen.add(tid)
+    for tid in extra_order:
+        if tid not in seen and tid in by_id:
+            ordered_tracks.append(by_id[tid])
+            seen.add(tid)
+
+    total_bytes = sum(int(t.get("bytes", 0)) for t in ordered_tracks)
+    return {"tracks": ordered_tracks, "total_bytes": total_bytes}
+
+
+def build_arg_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        description="Generate and master Colombian Caribbean soundtrack loops for Macondo · El oficio del agua."
+    )
+    parser.add_argument(
+        "--out-dir",
+        type=Path,
+        default=None,
+        help="Output directory for mastered MP3s and audio_manifest.json (defaults to KAGGLE_OUT or /kaggle/working/out).",
+    )
+    parser.add_argument(
+        "--only",
+        nargs="+",
+        default=None,
+        help="Generate only specific track ID(s), CSV or space-separated (fallback: MUSIC_ONLY env var).",
+    )
+    parser.add_argument(
+        "--force-dsp",
+        action="store_true",
+        help="Skip CUDA/MusicGen probing and synthesize directly via the physical-modeling DSP engine.",
+    )
+    return parser
+
+
+def main(argv: list[str] | None = None):
+    args = build_arg_parser().parse_args(argv)
+    out_dir = Path(args.out_dir) if args.out_dir is not None else Path(os.environ.get("KAGGLE_OUT", str(OUT_DIR)))
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    only_ids = parse_only_ids(args.only, os.environ.get("MUSIC_ONLY"))
+    selected_tracks = resolve_selected_tracks(only_ids)
+    partial_run = only_ids is not None
+
     ffmpeg_exe = find_ffmpeg()
     print(f"[MUSIC] Using ffmpeg: {ffmpeg_exe}")
+    print(
+        f"[MUSIC] Output dir: {out_dir} | Tracks ({len(selected_tracks)}): "
+        f"{', '.join(c['id'] for c in selected_tracks)}"
+    )
 
     mg_tracks = {}
     sr = SR_DEFAULT
-    try:
-        mg_tracks, sr = try_generate_musicgen_batched()
-    except Exception as exc:
-        print(f"[MUSIC] MusicGen step fell back cleanly ({exc!r})")
+    if args.force_dsp:
+        print("[MUSIC] --force-dsp active -> skipping CUDA/MusicGen and using studio physical-modeling DSP synthesizer!")
+    else:
+        try:
+            mg_tracks, sr = try_generate_musicgen_batched(selected_tracks)
+        except Exception as exc:
+            print(f"[MUSIC] MusicGen step fell back cleanly ({exc!r})")
 
-    manifest = []
-    total_bytes = 0
+    new_entries = []
 
-    for cfg in TRACKS:
+    for cfg in selected_tracks:
         tid = cfg["id"]
         t0 = time.time()
         if tid in mg_tracks:
@@ -652,14 +930,13 @@ def main():
         looped = make_seamless_loop(stereo, sr, CROSSFADE_SEC)
         rms_db, peak_db = compute_stats(looped)
 
-        wav_tmp = OUT_DIR / f"{tid}_tmp.wav"
-        mp3_out = OUT_DIR / f"{tid}.mp3"
+        wav_tmp = out_dir / f"{tid}_tmp.wav"
+        mp3_out = out_dir / f"{tid}.mp3"
         write_wav_16bit(wav_tmp, looped, sr)
         encode_master_mp3(wav_tmp, mp3_out, ffmpeg_exe)
         wav_tmp.unlink(missing_ok=True)
 
         fsize = mp3_out.stat().st_size
-        total_bytes += fsize
         dur_sec = len(looped) / sr
         info = {
             "id": tid,
@@ -671,17 +948,22 @@ def main():
             "peak_dbfs": round(peak_db, 2),
             "bytes": fsize,
         }
-        manifest.append(info)
+        new_entries.append(info)
         print(
             f"[MUSIC] MASTERED {mp3_out.name:20s} | {source:23s} | {dur_sec:5.2f}s "
             f"| rms={rms_db:5.1f}dB | {fsize/1024:5.1f} KB"
         )
 
-    (OUT_DIR / "audio_manifest.json").write_text(
-        json.dumps({"tracks": manifest, "total_bytes": total_bytes}, indent=2),
+    manifest_path = out_dir / "audio_manifest.json"
+    merged = merge_audio_manifest(manifest_path, new_entries, partial=partial_run)
+    manifest_path.write_text(
+        json.dumps(merged, indent=2),
         encoding="utf-8",
     )
-    print(f"[MUSIC] DONE — {len(manifest)} tracks mastered, total {total_bytes / 1024:.1f} KB")
+    print(
+        f"[MUSIC] DONE — {len(new_entries)} track(s) mastered "
+        f"(manifest holds {len(merged['tracks'])} track(s), total {merged['total_bytes'] / 1024:.1f} KB)"
+    )
 
 
 if __name__ == "__main__":

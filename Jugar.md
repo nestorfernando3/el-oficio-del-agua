@@ -35,6 +35,19 @@ Cuando estés listo, ve al embarcadero oriental. Durante los tres tramos (*El pa
 
 Al terminar los tres tramos, regresa al pozo de la plaza para bajar al **Patio de las mareas**. Pisa cada reloj dorado y pulsa **E** para alternar los caminos turquesa y violeta mientras recoges los cuatro recuerdos ilustrados y abres el arco de coral del norte. Al volver al pozo podrás elegir el destino de los nombres del pueblo (con un tercer desenlace secreto si completaste los tres encantos y los cuatro relatos de las afueras). Después del epílogo puedes seguir explorando y regresar al pozo para descubrir los otros finales ilustrados.
 
+## Época II · La caravana del hielo y el imán
+
+Desde la portada, el cuaderno (**J**) o la pausa (**Esc**), abre **Crónica de épocas** para entrar libremente en la **Época II** y regresar a la **Época I** en cualquier momento sin perder tu avance.
+
+Cruza el arco de faroles de la **Explanada Norte** para conocer a **Melchor** y **Candelaria** (ambos visibles también en el visor 3D al abrir **Ver habitantes en 3D** desde el cuaderno de la Época II) y completar sus cuatro hitos en cualquier orden:
+
+- **Carro de los Imanes:** arrastra el campo magnético (o usa los controles en pantalla / **Espacio**) para rescatar cinco reliquias de hierro.
+- **Pedestal de la Lupa Solar:** desplaza la lente de latón y ajusta la altura del foco para revelar las tres constelaciones escondidas en el pergamino.
+- **Carpa del Hielo:** gira los tres espejos (clics o teclas **1**, **2**, **3**) para encender a la vez las tres facetas turquesa del monolito y desempaña el cristal si aparece vaho.
+- **Pabellón del Alquimista · El Gabinete del Astrolabio:** entra al interior octagonal, acércate a cada uno de los tres pedestales y pulsa **E** para alinear los meridianos hacia la esfera armilar central y obtener el *Sello del Astrolabio*. Pulsa **Esc** o el botón **Salir** para volver a la feria.
+
+Cuando reúnas los tres prodigios y el *Sello del Astrolabio*, acércate al **Astrolabio de la Explanada** y pulsa **E** para contemplar el epílogo de la caravana. El cuaderno (**J**) y el mapa (**M**) se adaptan a las estaciones, estampas y reparto de la Época II, y su progreso se conserva por separado en `macondo-cronica-v1`.
+
 ## Sonido, calidad gráfica y guardado
 
 El icono de altavoz en la esquina superior activa o silencia la banda sonora caribeña original y el paisaje sonoro espacial del río, las aves y los oficios. En el menú de pausa (**Esc**) puedes cambiar la **Calidad visual** entre **Alta** (mapeo fílmico y resplandor HDR) y **Estándar** (rendimiento ligero en equipos modestos), volver al puente o iniciar una partida nueva con confirmación.

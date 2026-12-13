@@ -159,13 +159,17 @@ async function main() {
     process.exit(1)
   }
 
-  // Sync verified modular captures into docs/capturas/
+  // Sync verified modular captures & chapter captures into docs/capturas/
   const modularOut = path.join(QA_OUT, 'modular')
+  const chaptersOut = path.join(QA_OUT, 'chapters')
   let copied = 0
-  for (const f of fs.readdirSync(modularOut).sort()) {
-    if (f.endsWith('.png')) {
-      fs.copyFileSync(path.join(modularOut, f), path.join(GALLERY_DIR, f))
-      copied++
+  for (const dir of [modularOut, chaptersOut]) {
+    if (!fs.existsSync(dir)) continue
+    for (const f of fs.readdirSync(dir).sort()) {
+      if (f.endsWith('.png')) {
+        fs.copyFileSync(path.join(dir, f), path.join(GALLERY_DIR, f))
+        copied++
+      }
     }
   }
   const telPath = path.join(modularOut, 'telemetry.json')
