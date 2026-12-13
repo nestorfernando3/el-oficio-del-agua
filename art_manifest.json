@@ -202,5 +202,41 @@
     "width": 1200,
     "height": 1100,
     "bytes": 277470
+  },
+  "cap4_plateria_peces": {
+    "path": "assets/art/cap4_plateria_peces.webp",
+    "width": 640,
+    "height": 400,
+    "bytes": 64162
+  },
+  "cap4_reloj_detenido": {
+    "path": "assets/art/cap4_reloj_detenido.webp",
+    "width": 640,
+    "height": 400,
+    "bytes": 66316
+  },
+  "cap4_cartas_sin_fecha": {
+    "path": "assets/art/cap4_cartas_sin_fecha.webp",
+    "width": 640,
+    "height": 400,
+    "bytes": 71016
+  },
+  "cap4_taller_secreto": {
+    "path": "assets/art/cap4_taller_secreto.webp",
+    "width": 640,
+    "height": 400,
+    "bytes": 65750
+  },
+  "cap4_final_tiempo": {
+    "path": "assets/art/cap4_final_tiempo.webp",
+    "width": 960,
+    "height": 540,
+    "bytes": 161964
+  },
+  "cap4_mapa_talleres": {
+    "path": "assets/art/cap4_mapa_talleres.webp",
+    "width": 1200,
+    "height": 1100,
+    "bytes": 307648
   }
 }

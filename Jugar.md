@@ -59,6 +59,17 @@ Desde **Crónica de épocas** puedes entrar libremente en la **Época III**, don
 
 Con los tres hitos y el *Sello de los Nombres* en tu cuaderno, acércate a la **Pizarra Mayor** de la plaza y pulsa **E** para ver regresar el alba y el sueño. Su avance se guarda aparte en `macondo-cronica-v1`.
 
+## Época IV · El tiempo detenido y los talleres
+
+En **Crónica de épocas** puedes entrar libremente a la **Época IV**, donde el barrio de los talleres queda suspendido en una tarde sepia junto a **El Platero** y **Soledad**:
+
+- **Taller de Platería:** aviva el crisol y templa cuatro peces de oro en el yunque con El Platero.
+- **Corredor de las Cartas:** inspecciona y sella con lacre cuatro sobres sin fecha junto a Soledad.
+- **Reloj Detenido:** alinea los tres engranajes de bronce y libera el péndulo para devolver el compás a la tarde.
+- **Patio de la Platería Secreta:** entra al taller oculto y activa el *Crisol del Oro*, el *Fuelle del Viento* y el *Yunque de la Filigrana* con **E** para reunir el *Sello de la Filigrana*.
+
+Con los tres oficios y el *Sello de la Filigrana* en tu cuaderno, acércate a la **Fuente del Patio Quieto** y pulsa **E** para cerrar la Época IV. Su avance se conserva aparte en `macondo-cronica-v1`.
+
 ## Sonido, calidad gráfica y guardado
 
 El icono de altavoz en la esquina superior activa o silencia la banda sonora caribeña original y el paisaje sonoro espacial del río, las aves y los oficios. En el menú de pausa (**Esc**) puedes cambiar la **Calidad visual** entre **Alta** (mapeo fílmico y resplandor HDR) y **Estándar** (rendimiento ligero en equipos modestos), volver al puente o iniciar una partida nueva con confirmación.

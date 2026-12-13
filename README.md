@@ -26,9 +26,13 @@
 |---|---|---|
 | ![Plaza de la Vigilia](docs/capturas/Cap3_Vigilia.png) | ![Archivo de las Velas](docs/capturas/Cap3_Archivo.png) | ![Mesa de las etiquetas](docs/capturas/Cap3_Etiquetas.png) |
 
+| Época IV · Barrio de los talleres | Época IV · La Platería Secreta | Época IV · Forja de peces de oro |
+|---|---|---|
+| ![Barrio de los talleres](docs/capturas/Cap4_Talleres.png) | ![La Platería Secreta](docs/capturas/Cap4_Plateria.png) | ![Forja de peces de oro](docs/capturas/Cap4_Peces.png) |
+
 ## Características principales
-- **Motor WebGL 2 en Three.js** con 72 modelos GLB procedurales con oclusión ambiental en vértices (AO), 12 personajes 3D articulados, mapas PBR sin costuras, sombreado de viento en GPU, reflejos y cáusticas en el río, mapeo tonal ACES y resplandor selectivo (conmutable entre calidad **Alta** y **Estándar**).
-- **Suite ilustrada y banda sonora original:** 32 ilustraciones WebP, mapas cartográficos interactivos por época y 6 pistas caribeñas en bucle con paisaje sonoro espacial.
+- **Motor WebGL 2 en Three.js** con 81 modelos GLB procedurales con oclusión ambiental en vértices (AO), 14 personajes 3D articulados, mapas PBR sin costuras, sombreado de viento en GPU, reflejos y cáusticas en el río, mapeo tonal ACES y resplandor selectivo (conmutable entre calidad **Alta** y **Estándar**).
+- **Suite ilustrada y banda sonora original:** 38 ilustraciones WebP, mapas cartográficos interactivos por época y 7 pistas caribeñas en bucle con paisaje sonoro espacial.
 - **Accesibilidad y móvil:** controles táctiles adaptativos, objetivos `>= 44×44 px`, trampa de foco en diálogos, soporte para `prefers-reduced-motion` y verificación en 6 resoluciones (`320×568` hasta `1440×900`).
 - **Build Dual:** versión modular ligera (`< 2 MB` inicial + carga por capítulo) para web y archivo autónomo `Macondo.html` para uso sin conexión.
 
@@ -49,7 +53,7 @@ Consulta [ROADMAP.md](ROADMAP.md) para el seguimiento detallado de la saga de 6 
 1. **Época I — La aldea del agua** (`v1.0.0`, jugable)
 2. **Época II — La caravana del hielo y el imán** (`v1.1.0`, jugable)
 3. **Época III — La vigilia de los nombres** (`v1.2.0`, jugable)
-4. **Época IV — El tiempo detenido y los talleres** (en cola)
+4. **Época IV — El tiempo detenido y los talleres** (`v1.3.0`, jugable)
 5. **Época V — El tren amarillo y el salitre** (en cola)
 6. **Época VI — El diluvio y los pergaminos** (en cola)
 

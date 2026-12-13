@@ -107,6 +107,17 @@ TRACKS = [
         "fallback_style": "vigilia",
         "target_loop_sec": 19.2,
     },
+    {
+        "id": "musica_talleres",
+        "seed": 4409,
+        "prompt": (
+            "Steady brass pendulum clock tick escapement with melancholic Colombian Caribbean "
+            "nylon guitar arpeggios and warm wooden gaita flute counterpoint, amber sepia "
+            "timeless afternoon workshop, purely instrumental, no vocals"
+        ),
+        "fallback_style": "talleres",
+        "target_loop_sec": 19.2,
+    },
 ]
 
 
@@ -222,7 +233,14 @@ def celesta_water_bell(freq: float, dur: float, sr: int, vel: float = 0.35) -> n
     return y * atk * vel
 
 
-def gaita_flute_phrase(notes: list, total_dur: float, sr: int, vel: float = 0.42, rng=None) -> np.ndarray:
+def gaita_flute_phrase(
+    notes: list,
+    total_dur: float,
+    sr: int,
+    vel: float = 0.42,
+    rng=None,
+    breath_amt: float = 0.17,
+) -> np.ndarray:
     """Expressive breathy Colombian wooden gaita flute with legato portamento & vibrato."""
     rng = rng or np.random.default_rng()
     n = int(total_dur * sr)
@@ -257,7 +275,7 @@ def gaita_flute_phrase(notes: list, total_dur: float, sr: int, vel: float = 0.42
         lo = max(250.0, min(f_target * 1.45, sr * 0.41))
         hi = max(lo + 320.0, min(f_target * 3.7, sr * 0.47))
         b, a = signal.butter(2, [lo / (sr * 0.5), hi / (sr * 0.5)], btype="band")
-        breath = signal.lfilter(b, a, breath) * 0.17
+        breath = signal.lfilter(b, a, breath) * breath_amt
 
         start_i = int(st * sr)
         end_i = min(n, start_i + m)
@@ -420,6 +438,41 @@ def tropical_crickets_bed(
     L = signal.lfilter(b, a, L)
     R = signal.lfilter(b, a, R)
     return L, R
+
+
+def clock_escapement_tick(sr: int, is_tock: bool = False, vel: float = 0.24, rng=None) -> np.ndarray:
+    """Crisp metallic brass clock escapement tick / warm wooden-case pendulum tock."""
+    rng = rng or np.random.default_rng()
+    dur = 0.13
+    n = max(1, int(dur * sr))
+    t = np.arange(n, dtype=np.float64) / sr
+
+    if not is_tock:
+        metal = (
+            0.72 * np.sin(2.0 * np.pi * 2280.0 * t) * np.exp(-t * 58.0)
+            + 0.45 * np.sin(2.0 * np.pi * 3940.0 * t) * np.exp(-t * 82.0)
+            + 0.24 * np.sin(2.0 * np.pi * 5620.0 * t) * np.exp(-t * 110.0)
+        )
+        wood = 0.35 * np.sin(2.0 * np.pi * 840.0 * t) * np.exp(-t * 52.0)
+        imp_lo, imp_hi = 1800.0, 5800.0
+    else:
+        metal = (
+            0.64 * np.sin(2.0 * np.pi * 1760.0 * t) * np.exp(-t * 54.0)
+            + 0.38 * np.sin(2.0 * np.pi * 3180.0 * t) * np.exp(-t * 76.0)
+            + 0.18 * np.sin(2.0 * np.pi * 4720.0 * t) * np.exp(-t * 105.0)
+        )
+        wood = 0.46 * np.sin(2.0 * np.pi * 660.0 * t) * np.exp(-t * 46.0)
+        imp_lo, imp_hi = 1300.0, 4400.0
+
+    click = rng.standard_normal(n) * np.exp(-t * 195.0)
+    b, a = signal.butter(
+        2,
+        [clamp_norm_freq(imp_lo, sr), clamp_norm_freq(imp_hi, sr)],
+        btype="band",
+    )
+    click = signal.lfilter(b, a, click) * 0.55
+    atk = 1.0 - np.exp(-t / 0.0008)
+    return (metal + wood + click) * atk * vel
 
 
 def apply_chamber_reverb(L: np.ndarray, R: np.ndarray, sr: int, wet: float = 0.28, decay_s: float = 1.7) -> np.ndarray:
@@ -773,6 +826,97 @@ def synthesize_fallback_track(style: str, total_dur: float, sr: int, seed: int) 
                     add_note(L, R, ic, int((st + 0.015) * sr), pan=-0.28)
 
         stereo = apply_chamber_reverb(L, R, sr, wet=0.38, decay_s=2.20)
+
+    elif style == "talleres":
+        # Cap. 4 — Época IV: El tiempo detenido y los talleres
+        # Steady metallic clock-tick percussion + melancholic Caribbean nylon guitar & warm wooden flute counterpoint
+        progression = [
+            (45, [52, 57, 60, 64, 67, 71]),
+            (41, [53, 57, 60, 64, 67, 69]),
+            (38, [50, 57, 60, 62, 65, 69]),
+            (40, [52, 56, 59, 62, 64, 68]),
+            (45, [52, 57, 60, 64, 67, 71]),
+            (43, [55, 59, 62, 64, 67, 71]),
+            (41, [53, 57, 60, 64, 67, 71]),
+            (40, [52, 56, 59, 62, 65, 68]),
+        ]
+        bar_dur = 2.4
+        beat = bar_dur / 4.0
+        eighth = beat * 0.5
+
+        n_ticks = int(total_dur / beat) + 1
+        for tk in range(n_ticks):
+            t_tk = tk * beat
+            if t_tk >= total_dur - 0.08:
+                break
+            is_tock = (tk % 2 == 1)
+            tick_s = clock_escapement_tick(sr, is_tock=is_tock, vel=0.26 if (tk % 4 == 0) else 0.21, rng=rng)
+            add_note(L, R, tick_s, int(t_tk * sr), pan=0.34 if not is_tock else 0.24)
+            t_sub = t_tk + eighth
+            if t_sub < total_dur - 0.08 and (tk % 2 == 0):
+                micro = clock_escapement_tick(sr, is_tock=True, vel=0.075, rng=rng)
+                add_note(L, R, micro, int(t_sub * sr), pan=0.40)
+
+        for b_idx in range(int(total_dur / bar_dur) + 1):
+            t_bar = b_idx * bar_dur
+            if t_bar >= total_dur - 0.12:
+                break
+            bass_m, ch = progression[b_idx % len(progression)]
+
+            pad = warm_pad_chord(ch[:4], min(bar_dur + 0.5, total_dur - t_bar), sr, vel=0.095)
+            add_note(L, R, pad, int(t_bar * sr), pan=0.0)
+
+            gb1 = karplus_strong_nylon(midi_to_hz(bass_m), 2.3, sr, vel=0.42, bright=0.25, rng=rng)
+            add_note(L, R, gb1, int(t_bar * sr), pan=-0.26)
+            gb2 = karplus_strong_nylon(midi_to_hz(bass_m + 7), 1.4, sr, vel=0.28, bright=0.28, rng=rng)
+            add_note(L, R, gb2, int((t_bar + beat * 2.5) * sr), pan=-0.20)
+
+            arp_seq = [0, 2, 3, 5, 4, 2, 3, 1]
+            for k, ci in enumerate(arp_seq):
+                jitter = 0.0 if (b_idx == 0 and k == 0) else rng.uniform(-0.007, 0.007)
+                tn = t_bar + k * eighth + jitter
+                if tn < total_dur - 0.15:
+                    vel = 0.34 if k in (0, 3, 6) else 0.23
+                    g = karplus_strong_nylon(
+                        midi_to_hz(ch[ci]), 2.1, sr, vel=vel, bright=0.40 + 0.06 * (k % 3), rng=rng
+                    )
+                    add_note(L, R, g, int(tn * sr), pan=-0.42 + 0.14 * (k % 3))
+
+            if b_idx % 2 == 0 and t_bar + beat < total_dur - 0.25:
+                pf = felt_piano_note(midi_to_hz(ch[5]), 2.4, sr, vel=0.17)
+                add_note(L, R, pf, int((t_bar + beat) * sr), pan=-0.08)
+
+        guitar_counter = [
+            (1.20, 72, 0.90), (1.80, 71, 0.85),
+            (3.60, 69, 1.00), (4.20, 67, 0.80),
+            (6.00, 69, 1.00), (6.60, 72, 0.95),
+            (8.40, 71, 1.15), (9.00, 68, 0.95),
+            (10.80, 72, 0.90), (11.40, 74, 0.95),
+            (13.20, 71, 1.05), (13.80, 69, 0.90),
+            (15.60, 69, 1.00), (16.20, 71, 0.95),
+            (18.00, 68, 1.15), (18.60, 71, 0.95),
+            (20.40, 72, 0.90), (21.00, 71, 0.85),
+        ]
+        for st, m, d in guitar_counter:
+            if st < total_dur - 0.15:
+                gc = karplus_strong_nylon(midi_to_hz(m), d + 0.5, sr, vel=0.31, bright=0.52, rng=rng)
+                add_note(L, R, gc, int(st * sr), pan=-0.34)
+
+        flute_mel = [
+            (0.30, 76, 1.15), (1.50, 72, 0.85),
+            (2.40, 69, 1.10), (3.60, 72, 0.90), (4.50, 76, 0.55),
+            (5.10, 77, 1.15), (6.30, 76, 0.65), (7.00, 74, 0.55),
+            (7.65, 76, 0.95), (8.70, 71, 1.00),
+            (9.90, 81, 1.15), (11.10, 79, 0.85),
+            (12.00, 79, 1.05), (13.20, 76, 0.85), (14.10, 74, 0.55),
+            (14.70, 76, 1.00), (15.90, 74, 0.80), (16.80, 72, 0.60),
+            (17.40, 71, 0.90), (18.35, 74, 0.75),
+            (19.50, 76, 1.15), (20.70, 72, 0.85),
+        ]
+        fl = gaita_flute_phrase(flute_mel, total_dur, sr, vel=0.39, rng=rng, breath_amt=0.14)
+        add_note(L, R, fl, 0, pan=0.18)
+
+        stereo = apply_chamber_reverb(L, R, sr, wet=0.31, decay_s=1.80)
 
     else:  # patio — ethereal nocturnal solo harp, felt piano & water bell lullaby
         chords = [

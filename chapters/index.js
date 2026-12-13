@@ -52,8 +52,8 @@ export const CHRONICLE_CHAPTERS = [
     summary:
       'Entre ecos de contiendas lejanas, los talleres se cierran sobre sí mismos y las horas se repiten como peces de oro fundidos una y otra vez.',
     motifs: ['Platería secreta', 'Reloj inmóvil', 'Patio de sombra', 'Cartas sin fecha'],
-    status: 'upcoming',
-    available: false,
+    status: 'playable',
+    available: true,
     chunkUrl: './chapters/cap-04-tiempo-detenido.json',
   },
   {

@@ -1,9 +1,10 @@
 """Blender 3.6/4.2. Piezas en metros, +Y hacia la cara, Z vertical.
 
-Reparto articulado de 12 personajes (8 de la Época I + 2 de la Época II:
+Reparto articulado de 14 personajes (8 de la Época I + 2 de la Época II:
 Melchor el caminante y Candelaria la vidriera + 2 de la Época III:
-Amparo la boticaria y Mateo el escribano). Conserva intactos los 10
-personajes anteriores cuando se ejecuta directamente o desde build_personas.py.
+Amparo la boticaria y Mateo el escribano + 2 de la Época IV:
+El Platero silencioso y Soledad la tejedora). Conserva intactos los 10
+personajes originales cuando se ejecuta directamente o desde build_personas.py.
 """
 from __future__ import annotations
 
@@ -59,11 +60,14 @@ CAST = [
     # Época III — La vigilia de los nombres
     ('amparo', '9e5c3e', 'f3e7ce', '1b4a50', '2e2629', '1f6b64'),
     ('mateo', 'ab6847', 'f2ead8', '273444', '32221d', '2a4452'),
+    # Época IV — El tiempo detenido y los talleres
+    ('coronel', '985b3f', 'e3d9c3', '2d2926', 'b8bec8', '5a3520'),
+    ('soledad', 'b4704d', 'c95f38', 'a84728', '281917', 'f2e3c6'),
 ]
 cast = CAST
 CAST_IDS = tuple(row[0] for row in CAST)
 CAST_INDEX = {row[0]: idx for idx, row in enumerate(CAST)}
-FEMALE_INDICES = {1, 2, 4, 5, 7, 9, 10}
+FEMALE_INDICES = {1, 2, 4, 5, 7, 9, 10, 13}
 
 CAST_META = {
     'viajero': {'chapter': 'cap-01-oficio-del-agua', 'role': 'El viajero'},
@@ -78,6 +82,8 @@ CAST_META = {
     'candelaria': {'chapter': 'cap-02-caravana-del-hielo', 'role': 'Candelaria la vidriera'},
     'amparo': {'chapter': 'cap-03-vigilia-de-los-nombres', 'role': 'Amparo, boticaria de la vigilia'},
     'mateo': {'chapter': 'cap-03-vigilia-de-los-nombres', 'role': 'Mateo, escribano de letreros'},
+    'coronel': {'chapter': 'cap-04-tiempo-detenido', 'role': 'El Platero silencioso'},
+    'soledad': {'chapter': 'cap-04-tiempo-detenido', 'role': 'Soledad, tejedora del patio'},
 }
 
 CREAM = 'ffedcb'
@@ -930,10 +936,88 @@ def _add_low_artisan_cap(V, F, cap_hex, shadow_hex, brim_hex, rivet_hex):
         _add_oval(V, F, rivet_hex, k * 0.114, 0.030, 1.700, 0.005, 0.005, 0.005, n=6)
 
 
+def _add_mantilla_and_comb(V, F, comb_hex, hi_gold_hex, lace_hex, lace_shadow_hex):
+    """Soledad's gilded tortoiseshell peineta haircomb & draped cream lace mantilla (max Z ~ 1.85 m)."""
+    c_n = 16
+    comb_outer = []
+    comb_inner = []
+    for z, rx, ry, arch in (
+        (1.718, 0.072, 0.060, 0.000),
+        (1.768, 0.084, 0.068, 0.024),
+        (1.812, 0.078, 0.062, 0.034),
+        (1.820, 0.064, 0.052, 0.028),
+    ):
+        o_r = []
+        i_r = []
+        for j in range(c_n + 1):
+            t = j / c_n
+            a = 1.16 * pi + 0.68 * pi * t
+            dome = arch * sin(pi * t)
+            xo = rx * cos(a)
+            yo = -0.048 + ry * sin(a)
+            xi = (rx - 0.007) * cos(a)
+            yi = -0.048 + (ry - 0.007) * sin(a)
+            o_r.append((xo, yo, z + dome))
+            i_r.append((xi, yi, z + dome))
+        comb_outer.append(o_r)
+        comb_inner.append(i_r)
+    _add_grid(V, F, [o + list(reversed(i)) for o, i in zip(comb_outer, comb_inner)], comb_hex, caps=True)
+
+    for j in range(7):
+        t = (j + 0.5) / 7
+        a = 1.20 * pi + 0.60 * pi * t
+        z_stud = 1.818 + 0.028 * sin(pi * t)
+        _add_oval(V, F, hi_gold_hex, 0.070 * cos(a), -0.050 + 0.058 * sin(a), z_stud, 0.006, 0.006, 0.006, n=6)
+
+    m_n = 18
+    mantilla_profile = [
+        (1.462, 0.146, 0.140, -0.024),
+        (1.560, 0.142, 0.142, -0.022),
+        (1.665, 0.136, 0.138, -0.018),
+        (1.755, 0.120, 0.126, -0.016),
+        (1.816, 0.088, 0.098, -0.024),
+        (1.842, 0.046, 0.060, -0.032),
+    ]
+    m_out = []
+    m_in = []
+    for z, rx, ry, oy in mantilla_profile:
+        o_r = []
+        i_r = []
+        for j in range(m_n + 1):
+            t = j / m_n
+            a = 0.96 * pi + 1.08 * pi * t
+            scallop = 1.0 + 0.028 * cos(10.0 * pi * t) * sin(pi * t)
+            xo = rx * cos(a) * scallop
+            yo = ry * sin(a) * scallop + oy
+            xi = (rx - 0.006) * cos(a) * scallop
+            yi = (ry - 0.006) * sin(a) * scallop + oy
+            o_r.append((xo, yo, z))
+            i_r.append((xi, yi, z))
+        m_out.append(o_r)
+        m_in.append(i_r)
+    _add_grid(V, F, [o + list(reversed(i)) for o, i in zip(m_out, m_in)], lace_hex, caps=True)
+
+    b_out = []
+    b_in = []
+    for z, rx, ry in ((1.456, 0.149, 0.143), (1.474, 0.148, 0.142)):
+        o_r = []
+        i_r = []
+        for j in range(m_n + 1):
+            t = j / m_n
+            a = 0.96 * pi + 1.08 * pi * t
+            o_r.append((rx * cos(a), ry * sin(a) - 0.024, z))
+            i_r.append(((rx - 0.007) * cos(a), (ry - 0.007) * sin(a) - 0.024, z))
+        b_out.append(o_r)
+        b_in.append(i_r)
+    _add_grid(V, F, [o + list(reversed(i)) for o, i in zip(b_out, b_in)], lace_shadow_hex, caps=True)
+
+
 SAGA_FACE_SPECS = {
     # who: (W, J, E, H, T, N, M, S, L, tone, iris, female, seed, flow, fringe, curl, locks_n, locks_m)
     'amparo': (0.970, 0.96, 38.0, 9.6, 2.0, 0.96, 33.5, 6.5, 0.98, 'a76747', '6a4829', True, 41, -0.46, 66.0, 17.0, 174, 30),
     'mateo': (1.020, 1.05, 38.5, 8.6, 1.0, 1.04, 34.0, 5.5, 0.86, 'b37352', '5f4328', False, 42, 0.48, 64.0, 15.0, 166, 30),
+    'coronel': (1.035, 1.08, 39.0, 7.9, 0.5, 1.08, 35.0, 3.0, 0.78, 'a26549', '5e422a', False, 43, 0.62, 62.0, 14.0, 178, 32),
+    'soledad': (0.960, 0.93, 37.5, 10.1, 2.5, 0.93, 33.0, 7.5, 1.08, 'be7a56', '613724', True, 44, -0.32, 68.0, 19.0, 174, 30),
 }
 
 
@@ -963,7 +1047,7 @@ def sculpt_saga(who, hair_hex):
     skin = rgb(tone_hex)
     iris = rgb(iris_hex)
     hair = rgb(hair_hex)
-    brow = hair
+    brow = mix(hair, rgb('7f8694'), 0.25) if who == 'coronel' else hair
     liner = rgb('2a151b')
     shadow = rgb('60232a')
     rng = Random(seed)
@@ -1030,7 +1114,7 @@ def sculpt_saga(who, hair_hex):
         relief += (17 if female else 21) * g(r, 12 * N) * g(z + 13, 32)
         relief += 22 * g(r, 14 * N) * g(z + 30, 11) + 5 * g(r, 6) * g(z + 40, 5)
         relief += 12 * g(r - 14 * N, 7 * N) * g(z + 36, 8) - 2 * g(r - 22 * N, 3) * g(z + 37, 8)
-        naso = 1.5 if who == 'amparo' else 1.0
+        naso = 2.4 if who == 'coronel' else 1.5 if who == 'amparo' else 1.0
         relief -= naso * g(r - (23 * N - 0.43 * (z + 40)), 4) * g(z + 54, 18)
         return depth + relief * f
 
@@ -1046,11 +1130,13 @@ def sculpt_saga(who, hair_hex):
             - 0.14 * g(r - 86, 25)
             - 0.15 * g(z - 80, 20),
         )
-        blush = 0.19 if female else 0.11
+        blush = 0.25 if who == 'soledad' else 0.19 if female else 0.11
         c = mix(c, (204, 68, 65), blush * g(r - 58, 26) * g(z + 27, 16))
         c = mix(c, (176, 56, 46), 0.14 * g(r, 17) * g(z + 34, 10))
         c = mix(c, shadow, 0.17 * g(r - E, 25) * g(z - 11, 7))
-        if who == 'mateo':
+        if who == 'coronel':
+            c = mix(c, (148, 154, 164), 0.28 * g(z + 96, 36) * (1 - g(r, 34) * g(z + 66, 16)))
+        elif who == 'mateo':
             c = mix(c, (52, 42, 44), 0.22 * g(z + 96, 38) * (1 - g(r, 36) * g(z + 66, 18)))
         return c
 
@@ -1172,8 +1258,9 @@ def sculpt_saga(who, hair_hex):
 
                 strip(4, 1, flick, 'Pestaña')
 
-        if who == 'amparo':
-            for j in range(2):
+        if who in ('coronel', 'amparo'):
+            n_lines = 3 if who == 'coronel' else 2
+            for j in range(n_lines):
                 def crease(u, v, _j=j):
                     x = E + 19 + 13 * u
                     z = -2 - _j * 3.1 - u * (1.8 + _j * 5.0) + (v - 0.5) * 1.2
@@ -1208,6 +1295,17 @@ def sculpt_saga(who, hair_hex):
 
     surface(40, 2, seam)
 
+    if who == 'coronel':
+        for k in (-1, 1):
+            def moustache_c(u, v):
+                x = 1.0 + 44.0 * u
+                z = -50.0 - 15.0 * (u ** 1.7) + 14.0 * (v - 0.5) * sin(pi * u) ** 0.42
+                y = front(x, z) + 3.0 + 3.6 * sin(v * pi)
+                shade = 0.82 + 0.24 * v + 0.09 * cos(u * 46)
+                return k * x, y, z, tint_light(hair, shade)
+
+            surface(34, 6, moustache_c, 'Tocado', reverse=k < 0)
+
     hatted = who == 'mateo'
 
     def locks(u, v):
@@ -1234,7 +1332,9 @@ def sculpt_saga(who, hair_hex):
             if z > 136.0:
                 z = 136.0 + (z - 136.0) * 0.34
         dye = 1 + 0.14 * cos(wave) + 0.06 * sin(wave * 3) + 0.07 * cos(7 * a)
-        if who == 'amparo':
+        if who == 'coronel':
+            c = tint_light(hair, 0.88 + 0.14 * cos(wave))
+        elif who == 'amparo':
             streak = max(0.0, g(abs(a) - 1.15, 0.28) + 0.7 * g(abs(a) - 0.55, 0.14))
             c = mix(tint_light(hair, dye), rgb('cfd4dc'), min(0.82, 0.72 * streak))
         else:
@@ -1275,6 +1375,7 @@ def _generate_saga_character_parts(i):
         )
         commit('thigh' + side)
 
+        boot_col = DARK_HIDE if who == 'coronel' else HIDE
         shin_col = skin if girl else pants
         _add_form(
             V,
@@ -1288,7 +1389,7 @@ def _generate_saga_character_parts(i):
         _add_form(
             V,
             F,
-            HIDE,
+            boot_col,
             [(0.037, 0.076, 0.14, 0.055), (0.075, 0.078, 0.138, 0.055), (0.098, 0.068, 0.109, 0.034), (0.141, 0.065, 0.07)],
             x,
             n=12,
@@ -1310,14 +1411,17 @@ def _generate_saga_character_parts(i):
         _add_form(V, F, cuff_col, [(1.069, 0.075, 0.075), (1.092, 0.081, 0.084), (1.124, 0.078, 0.080)], x, n=12)
         commit('arm' + side)
 
+        forearm_col = shirt if who == 'coronel' else skin
         _add_form(
             V,
             F,
-            skin,
+            forearm_col,
             [(0.795, 0.032, 0.038, 0.046), (0.84, 0.04, 0.043, 0.038), (0.97, 0.057, 0.06, 0.015), (1.061, 0.059, 0.061), (1.113, 0.053, 0.055)],
             x,
             n=12,
         )
+        if who == 'coronel':
+            _add_form(V, F, CREAM, [(0.818, 0.039, 0.045, 0.042), (0.845, 0.043, 0.048, 0.038)], x, n=12)
         _add_oval(V, F, skin, x, 0.053, 0.761, 0.037, 0.05, 0.068, n=8)
         for j in range(4):
             _add_line(V, F, skin, (x, 0.02 + j * 0.021, 0.748), (x - k * 0.013, 0.032 + j * 0.019, 0.671 + abs(j - 2) * 0.012), 0.012, 0.009, n=5)
@@ -1335,11 +1439,20 @@ def _generate_saga_character_parts(i):
             n=26,
             fold=0.062,
         )
-        for z, w, d in ((0.196, 0.340, 0.265), (0.268, 0.314, 0.243)):
-            _add_form(V, F, accent, [(z, w, d), (z + 0.018, w - 0.003, d - 0.003)], n=26, fold=0.062)
+        if who == 'soledad':
+            for z, w, d, bc in (
+                (0.194, 0.340, 0.265, METAL),
+                (0.262, 0.316, 0.244, CREAM),
+                (0.334, 0.299, 0.235, '8f3620'),
+            ):
+                _add_form(V, F, bc, [(z, w, d), (z + 0.020, w - 0.003, d - 0.003)], n=26, fold=0.062)
+        else:
+            for z, w, d in ((0.196, 0.340, 0.265), (0.268, 0.314, 0.243)):
+                _add_form(V, F, accent, [(z, w, d), (z + 0.018, w - 0.003, d - 0.003)], n=26, fold=0.062)
     else:
         _add_form(V, F, pants, [(0.816, 0.194, 0.126), (0.888, 0.198, 0.136), (0.955, 0.178, 0.112)], n=18)
-        _add_form(V, F, HIDE, [(0.892, 0.215, 0.152), (0.950, 0.208, 0.148)], n=20)
+        if who != 'coronel':
+            _add_form(V, F, HIDE, [(0.892, 0.215, 0.152), (0.950, 0.208, 0.148)], n=20)
 
     torso_profile = [
         (0.888, 0.198, 0.145),
@@ -1439,6 +1552,58 @@ def _generate_saga_character_parts(i):
         _add_line(V, F, CREAM, (-0.078, 0.172, 1.228), (-0.084, 0.176, 1.330), 0.010, n=6)
         _add_oval(V, F, METAL, 0.0, 0.155, 0.922, 0.022, 0.008, 0.020, n=8)
 
+    elif who == 'coronel':
+        coat_hem = [
+            (0.660, 0.224, 0.164),
+            (0.785, 0.216, 0.156),
+            (0.895, 0.204, 0.148),
+        ]
+        _add_form(V, F, shirt, coat_hem, n=22, fold=0.016)
+        _add_form(V, F, 'd6cab2', [(1.402, 0.154, 0.118), (1.448, 0.116, 0.100), (1.482, 0.098, 0.090)], n=18)
+        _add_back_cape(
+            V,
+            F,
+            accent,
+            [
+                (0.620, 0.244, 0.184, 0.004),
+                (0.760, 0.236, 0.176, 0.004),
+                (0.910, 0.224, 0.168, 0.004),
+                (1.040, 0.214, 0.165, 0.004),
+                (1.160, 0.216, 0.166, 0.006),
+                (1.280, 0.226, 0.176, 0.010),
+            ],
+            a0=0.14 * pi,
+            a1=0.86 * pi,
+            n=16,
+            thickness=0.010,
+            fold=0.016,
+        )
+        _add_form(V, F, DARK_HIDE, [(0.902, 0.226, 0.168), (0.942, 0.222, 0.165)], n=22)
+        for k in (-1, 1):
+            _add_line(V, F, DARK_HIDE, (k * 0.112, 0.154, 1.275), (k * 0.096, 0.118, 1.415), 0.012, n=5)
+        _add_oval(V, F, DARK_HIDE, 0.0, 0.184, 1.030, 0.084, 0.015, 0.052, n=10)
+        _add_line(V, F, SILVER_METAL, (-0.042, 0.190, 1.048), (-0.052, 0.194, 1.122), 0.0045, n=5)
+        _add_line(V, F, METAL, (0.036, 0.190, 1.048), (0.044, 0.194, 1.114), 0.0040, n=5)
+        _add_oval(V, F, METAL, 0.068, 0.186, 1.242, 0.024, 0.009, 0.012, n=8)
+        _add_oval(V, F, BRASS_HI, 0.044, 0.186, 1.242, 0.009, 0.006, 0.013, n=6)
+
+    elif who == 'soledad':
+        _add_form(
+            V,
+            F,
+            CREAM,
+            [(1.332, 0.226, 0.154), (1.378, 0.214, 0.142), (1.418, 0.164, 0.114)],
+            n=22,
+            fold=0.026,
+        )
+        for j in range(11):
+            a = j * pi / 10
+            _add_oval(V, F, METAL, 0.158 * cos(a), 0.076 + 0.092 * sin(a), 1.392 - 0.098 * sin(a), 0.010, 0.010, 0.012, n=6)
+        _add_form(V, F, '8f3620', [(0.902, 0.218, 0.168), (0.976, 0.200, 0.159)], n=22)
+        _add_form(V, F, METAL, [(0.930, 0.216, 0.167), (0.946, 0.212, 0.164)], n=22)
+        _add_oval(V, F, HIDE, 0.220, 0.042, 0.915, 0.022, 0.068, 0.018, n=8)
+        _add_oval(V, F, 'eab043', 0.226, 0.042, 0.915, 0.014, 0.032, 0.014, n=8)
+
     commit('torso')
 
     _add_oval(V, F, hair, 0.0, -0.044, 1.667, 0.094, 0.105, 0.110, n=22)
@@ -1453,6 +1618,11 @@ def _generate_saga_character_parts(i):
     elif who == 'mateo':
         _add_low_artisan_cap(V, F, cap_hex='3c4a56', shadow_hex='27323c', brim_hex='1e262f', rivet_hex=METAL)
         _add_open_spectacles(V, F, frame_hex=METAL, hi_hex=BRASS_HI, glint_hex='eefaff', eye_x=0.039, eye_y=0.119, eye_z=1.609, radius=0.0205, oval_y=1.0)
+    elif who == 'coronel':
+        _add_oval(V, F, 'a7aeb9', 0.0, -0.104, 1.612, 0.072, 0.044, 0.062, n=12)
+    elif who == 'soledad':
+        _add_oval(V, F, hair, 0.0, -0.126, 1.630, 0.076, 0.074, 0.072, n=14)
+        _add_mantilla_and_comb(V, F, comb_hex='9a5020', hi_gold_hex=METAL, lace_hex='f3e6cf', lace_shadow_hex='d6b989')
 
     pigments = [None] * len(V)
     for face, c in F:

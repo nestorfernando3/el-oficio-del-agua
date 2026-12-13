@@ -110,6 +110,17 @@ function buildModularPages() {
       'amparo',
       'mateo',
     ],
+    'cap-04-tiempo-detenido': [
+      'reloj_plaza_detenido',
+      'taller_plateria_yunque',
+      'peces_oro_vitrina',
+      'corredor_arcos_solar',
+      'banca_cartas_correo',
+      'prensa_imprenta_volantes',
+      'fuente_patio_quieto',
+      'coronel',
+      'soledad',
+    ],
   }
 
   const assignedToExtra = new Set()

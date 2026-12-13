@@ -4,6 +4,8 @@ import { createCap2Chapter, CAP2_SLUG } from './chapters/cap-02-caravana-del-hie
 import { CAP2_REPARTO } from './chapters/cap-02-caravana-del-hielo/narrativa.js'
 import { createCap3Chapter, CAP3_SLUG } from './chapters/cap-03-vigilia-de-los-nombres/index.js'
 import { CAP3_REPARTO } from './chapters/cap-03-vigilia-de-los-nombres/narrativa.js'
+import { createCap4Chapter, CAP4_SLUG } from './chapters/cap-04-tiempo-detenido/index.js'
+import { CAP4_REPARTO } from './chapters/cap-04-tiempo-detenido/narrativa.js'
 import { createPostFX } from './postfx.js'
 import { createLivingWorld } from './habitantes.js'
 import { createAudio } from './audio.js'
@@ -1799,6 +1801,12 @@ const CHAPTER_CAST_EXTRAS = {
     person.lugar,
     person.epigrafe,
   ]),
+  [CAP4_SLUG]: CAP4_REPARTO.map((person) => [
+    person.id,
+    person.nombreCorto || person.nombre,
+    person.lugar,
+    person.epigrafe,
+  ]),
 }
 
 let portraits
@@ -2784,6 +2792,8 @@ const cap2 = createCap2Chapter(chapterCtx)
 registerChapterModule(CAP2_SLUG, cap2)
 const cap3 = createCap3Chapter(chapterCtx)
 registerChapterModule(CAP3_SLUG, cap3)
+const cap4 = createCap4Chapter(chapterCtx)
+registerChapterModule(CAP4_SLUG, cap4)
 
 function tick(now) {
   if (firstFrameMs === null) firstFrameMs = performance.now()
@@ -3175,6 +3185,7 @@ if (typeof window !== 'undefined') {
     getPlayerPos: () => ({ x: p.x, y: p.y, z: p.z, yaw }),
     getCap2State: () => cap2.getState(),
     getCap3State: () => cap3.getState(),
+    getCap4State: () => cap4.getState(),
     getChapterState: (slug) => getChapterModule(slug)?.getState?.() || null,
     selectChapter: (slug) => enterChapter(slug),
     openChronicle,
