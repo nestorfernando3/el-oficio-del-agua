@@ -10,6 +10,13 @@ import { createCap5Chapter, CAP5_SLUG } from './chapters/cap-05-tren-amarillo/in
 import { CAP5_REPARTO } from './chapters/cap-05-tren-amarillo/narrativa.js'
 import { createCap6Chapter, CAP6_SLUG } from './chapters/cap-06-diluvio-y-pergaminos/index.js'
 import { CAP6_REPARTO } from './chapters/cap-06-diluvio-y-pergaminos/narrativa.js'
+import {
+  createAlbumController,
+  createPostcardMode,
+  createEpochCurtain,
+  getNextEpoch,
+} from './album_postal.js'
+import { buildSpatialInstancedBatches } from './perf_lod.js'
 import { createPostFX } from './postfx.js'
 import { createLivingWorld } from './habitantes.js'
 import { createAudio } from './audio.js'
@@ -867,35 +874,26 @@ const uTime = { value: 0 }
 const uLanternGlow = { value: 0.7 }
 const focus = { value: new T.Vector3() }
 
-for (let [g, items] of batches) {
+buildSpatialInstancedBatches(batches, scene, (g) => {
   let kind = [box, stucco, soil, pebble, trunk, roofGeo].indexOf(g)
-  const isWindMesh = g === tuft || g === cone
-  let material = mat.clone()
+  const material = mat.clone()
   if (g.hasAttribute('color')) {
     kind = 6
     material.vertexColors = true
   }
+  const isWindMesh = g === tuft || g === cone
   const shaderKey = kind + (isWindMesh ? '-wind' : '')
   material.customProgramCacheKey = () => shaderKey
   material.onBeforeCompile = (shader) => shade(shader, kind, g === tuft ? 1 : g === cone ? 2 : 0)
-  const sectors = new Map()
-  for (const row of items) {
-    let e = row[0].elements,
-      key = items.length > 500 ? Math.floor(e[12] / 26) + ',' + Math.floor(e[14] / 26) : 'all'
-    if (!sectors.has(key)) sectors.set(key, [])
-    sectors.get(key).push(row)
+  return {
+    material,
+    castShadow: g !== tuft && !g.name.startsWith('canto_'),
+    receiveShadow: true,
+    isTuft: g === tuft,
+    isCone: g === cone,
+    isBall: g === ball,
   }
-  for (let sectorItems of sectors.values()) {
-    let m = new T.InstancedMesh(g, material, sectorItems.length)
-    sectorItems.forEach(([b, c], i) => {
-      m.setMatrixAt(i, b)
-      m.setColorAt(i, c)
-    })
-    m.castShadow = g !== tuft && !g.name.startsWith('canto_')
-    m.receiveShadow = true
-    scene.add(m)
-  }
-}
+}, { tileSize: 26 })
 batches.clear()
 
 function shade(shader, kind, windMode = 0) {
@@ -1441,6 +1439,7 @@ let opener = null,
 
 function modal(id = '', lock = false) {
   redraw = true
+  if (id) postcardMode?.leave?.()
   if (!menu && id) opener = document.activeElement
   $('#hud').inert = !!id
   $('#cover').inert = !!id
@@ -1476,7 +1475,7 @@ function modal(id = '', lock = false) {
   challenge = null
   $('#panel').hidden = !menu
   $('#close').hidden = lock
-  for (let q of ['map', 'help', 'journal', 'story', 'trial', 'chronicle']) {
+  for (let q of ['map', 'help', 'journal', 'story', 'trial', 'chronicle', 'album']) {
     const el = $('#' + q)
     if (el) el.hidden = q !== id
   }
@@ -1597,7 +1596,7 @@ function trialAt(id) {
     },
   })
   if (id > 0 && id <= 5) {
-    portraits ??= gallery(gl)
+    portraits ??= gallery(gl, { ensureChapterModels })
     $('#trial').prepend(portraits.cameo(id))
   }
 }
@@ -1632,6 +1631,12 @@ function finale() {
   const title = fin.titulo
   const artHtml = storyArtHTML(fin.arte, fin.epigrafe, true)
   const paragraphs = fin.parrafos.map((pText) => '<p>' + pText + '</p>').join('')
+  const nextEp = getNextEpoch('cap-01-aldea-del-agua')
+  const actions = [['Seguir explorando', () => modal()]]
+  if (nextEp) {
+    actions.push(['Continuar a ' + nextEp.era + ' →', () => enterChapter(nextEp.slug)])
+  }
+  actions.push(['Portada', cover])
   story(
     'Fin  ·  El oficio del agua',
     title,
@@ -1644,24 +1649,23 @@ function finale() {
       ' / 3 encantos　·　' +
       visits.size +
       ' / 4 relatos</p><p>Vuelve al pozo para elegir otro destino.</p>',
-    [
-      ['Seguir explorando', () => modal()],
-      ['Portada', cover],
-    ],
+    actions,
   )
 }
 
 async function enterChapter(slug) {
   if (!slug) return
+  postcardMode?.leave?.()
   if (activeChapter?.active && activeChapter.slug === slug && mode === 'village') {
     modal()
     return
   }
-  if (activeChapter?.active && activeChapter.slug !== slug) {
-    activeChapter.leave?.()
-    activeChapter = null
-  }
+  const chMeta = CHRONICLE_CHAPTERS.find((c) => c.slug === slug) || CHRONICLE_CHAPTERS[0]
   if (slug === 'cap-01-aldea-del-agua') {
+    if (activeChapter?.active) {
+      activeChapter.leave?.()
+      activeChapter = null
+    }
     chronicle.setCurrent(slug)
     lastAudioMode = ''
     syncAudioMode()
@@ -1681,6 +1685,7 @@ async function enterChapter(slug) {
       player.root.rotation.y = yaw
     }
     resume()
+    epochCurtain.play({ era: chMeta.era, title: chMeta.title, subtitle: chMeta.subtitle }).catch(() => {})
     return
   }
   const mod = getChapterModule(slug)
@@ -1689,12 +1694,23 @@ async function enterChapter(slug) {
     resume()
     return
   }
-  if (magic.active) magic.leave()
-  await ensureChapterModels(slug)
-  activeChapter = mod
-  chronicle.setCurrent(slug)
-  modal()
-  mod.enter()
+  await epochCurtain.play({
+    era: chMeta.era,
+    title: chMeta.title,
+    subtitle: chMeta.subtitle,
+    onMidpoint: async () => {
+      if (activeChapter?.active && activeChapter.slug !== slug) {
+        activeChapter.leave?.()
+        activeChapter = null
+      }
+      if (magic.active) magic.leave()
+      await ensureChapterModels(slug)
+      activeChapter = mod
+      chronicle.setCurrent(slug)
+      modal()
+      mod.enter()
+    },
+  })
 }
 
 function openChronicle() {
@@ -1792,6 +1808,26 @@ function openChronicle() {
 const cronicaBtn = $('#cronica')
 if (cronicaBtn) cronicaBtn.onclick = openChronicle
 
+const album = createAlbumController({ art, modal, sfx, button })
+const epochCurtain = createEpochCurtain()
+let lastRenderScene = scene
+const postcardMode = createPostcardMode({
+  getCanvas: () => gl.domElement,
+  getEpochMeta: () => {
+    const slug = activeChapter?.active ? activeChapter.slug : chronicle.getState().current
+    const ch = CHRONICLE_CHAPTERS.find((c) => c.slug === slug) || CHRONICLE_CHAPTERS[0]
+    return { slug: ch.slug, era: ch.era, title: ch.title, subtitle: `${ch.era} · ${ch.title}` }
+  },
+  onCaptureRequest: (cb) => {
+    post.render(lastRenderScene || scene, cam)
+    cb(gl.domElement)
+  },
+  say,
+  sfx,
+})
+const albumBtn = $('#albumBtn')
+if (albumBtn) albumBtn.onclick = () => album.open()
+
 const CHAPTER_CAST_EXTRAS = {
   [CAP2_SLUG]: CAP2_REPARTO.map((person) => [
     person.id,
@@ -1827,14 +1863,13 @@ const CHAPTER_CAST_EXTRAS = {
 
 let portraits
 function castView() {
-  portraits ??= gallery(gl)
-  const extraCast = activeChapter?.active ? CHAPTER_CAST_EXTRAS[activeChapter.slug] || [] : []
+  portraits ??= gallery(gl, { ensureChapterModels })
   modal('reparto')
   $('#panel').hidden = true
   $('#hud').hidden = true
   $('#cover').hidden = true
   $('#cerrarReparto').textContent = mode === 'cover' ? 'Volver a la portada' : 'Volver al cuaderno'
-  portraits.open(extraCast)
+  portraits.open(activeChapter?.active ? activeChapter.slug : null)
 }
 $('#rostros').onclick = castView
 $('#cerrarReparto').onclick = () => {
@@ -1912,6 +1947,7 @@ function journal() {
   button(links, 'Ver habitantes en 3D', castView)
   button(links, 'Ver mapa', () => modal('map'))
   button(links, 'Crónica de épocas', openChronicle)
+  button(links, 'Álbum de Estampas', () => album.open())
   if (manual !== null)
     button(links, 'Volver a la guía automática', () => {
       manual = null
@@ -2329,6 +2365,7 @@ function drawMap() {
 }
 
 function cover() {
+  postcardMode?.leave?.()
   if (activeChapter?.active) {
     activeChapter.leave?.()
     activeChapter = null
@@ -2434,6 +2471,7 @@ function pause() {
     )
     button(row, 'Portada', cover)
     button(row, 'Crónica de épocas', openChronicle)
+    button(row, 'Álbum de Estampas', () => album.open())
   } else {
     button(row, 'Volver al puente', () => {
       magic.leave()
@@ -2448,6 +2486,7 @@ function pause() {
     })
     button(row, 'Portada', cover)
     button(row, 'Crónica de épocas', openChronicle)
+    button(row, 'Álbum de Estampas', () => album.open())
     const resetButton = button(row, 'Nueva partida', () => {
       story(
         'Nueva partida',
@@ -2569,6 +2608,14 @@ onkeydown = (e) => {
     return
   }
   const inside = magic.active || Boolean(activeChapter?.inEncanto)
+  if (k === 'escape' && postcardMode?.active) {
+    postcardMode.leave()
+    return
+  }
+  if (k === 'p' && mode === 'village') {
+    postcardMode.toggle()
+    return
+  }
   if (k === 'escape' && magic.active) magic.leave()
   else if (k === 'escape' && activeChapter?.inEncanto) activeChapter.leaveEncanto?.()
   else if (k === 'escape' || k === 'h') pause()
@@ -2753,6 +2800,8 @@ const chapterCtx = {
   storyArtHTML,
   journal,
   openChronicle,
+  openAlbum: (era) => album.open(era),
+  enterChapter: (slug) => enterChapter(slug),
   castView,
   chronicle,
   walls,
@@ -3182,6 +3231,7 @@ function tick(now) {
   focus.value.copy(p)
   focus.value.y += 1
   focus.value.applyMatrix4(cam.matrixWorldInverse)
+  lastRenderScene = renderTargetScene
   post.render(renderTargetScene, cam)
   requestAnimationFrame(tick)
 }
@@ -3211,6 +3261,15 @@ if (typeof window !== 'undefined') {
     getChapterState: (slug) => getChapterModule(slug)?.getState?.() || null,
     selectChapter: (slug) => enterChapter(slug),
     openChronicle,
+    openAlbum: (era) => album.open(era),
+    getAlbumLastPostcard: () => album.getLastPostcardDataUrl(),
+    getPostalLastPostcard: () => postcardMode.getLastPostcardDataUrl(),
+    getPostcardMode: () => postcardMode.active,
+    getNextEpoch,
+    getReverbLevel: () => audio.getReverbLevel(),
+    audio: {
+      getReverbLevel: () => audio.getReverbLevel(),
+    },
     registerChapterModule,
     registerChapterAssets({ models, assets: extraAssets, art: extraArt, audio: extraAudio } = {}) {
       if (models) registerModels(models)

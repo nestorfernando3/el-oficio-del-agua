@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { halo } from './encantos.js'
+import { createVillagerProxy } from './perf_lod.js'
 
 const { sin, cos, abs, atan2, hypot, PI } = Math
 
@@ -283,6 +284,38 @@ export function createLivingWorld({ scene, npcs, sites, houses, hasModel, prop, 
     })
   })
 
+  // Smooth distance LOD: <= 15.5 m full Blender sculpture, 15.5–40 m stylized proxy, > 40 m hidden
+  const LOD_FULL_D2 = 240
+  const LOD_PROXY_D2 = 1600
+  for (const npc of allNpcs) {
+    const proxy = createVillagerProxy(npc.root.name, npc.root.scale.x || 1)
+    proxy.root.position.set(npc.root.position.x, 0, npc.root.position.z)
+    proxy.root.rotation.y = npc.root.rotation.y
+    proxy.root.visible = false
+    root.add(proxy.root)
+    npc._proxy = proxy
+  }
+
+  function applyNpcLod(npc, d2, walk, moving, t) {
+    const n = npc.root
+    const proxy = npc._proxy
+    if (d2 <= LOD_FULL_D2) {
+      n.visible = true
+      if (proxy) proxy.root.visible = false
+      return 'full'
+    }
+    n.visible = false
+    if (d2 <= LOD_PROXY_D2 && proxy) {
+      proxy.root.visible = true
+      proxy.root.position.set(n.position.x, 0, n.position.z)
+      proxy.root.rotation.y = n.rotation.y
+      proxy.setPose(walk, moving, t)
+      return 'proxy'
+    }
+    if (proxy) proxy.root.visible = false
+    return 'hidden'
+  }
+
   const shadowMat = new T.ShaderMaterial({
     transparent: true,
     depthWrite: false,
@@ -468,9 +501,26 @@ export function createLivingWorld({ scene, npcs, sites, houses, hasModel, prop, 
 
   function updateArtisan(npc, idx, t, p, solved, pulseActive) {
     const { root: n, head, arms, elbows, torso } = npc
-    n.visible = n.position.distanceToSquared(p) < 1850
-    if (!n.visible) return
     const d2 = n.position.distanceToSquared(p)
+    if (d2 > LOD_PROXY_D2) {
+      applyNpcLod(npc, d2, 0, false, t)
+      return
+    }
+    if (d2 > LOD_FULL_D2) {
+      if (pulseActive && hypot(n.position.x - pulseOriginX, n.position.z - pulseOriginZ) < 28) {
+        const look = PI + atan2(pulseOriginX - n.position.x, pulseOriginZ - n.position.z)
+        n.rotation.y = angleLerp(n.rotation.y, look, 0.14)
+      } else {
+        const station = sites[idx + 1]
+        if (station) {
+          const toWork = PI + atan2(station[0] - n.position.x, station[1] - n.position.z)
+          n.rotation.y = angleLerp(n.rotation.y, toWork, 0.08)
+        }
+      }
+      applyNpcLod(npc, d2, 0, false, t + idx * 0.7)
+      return
+    }
+    applyNpcLod(npc, d2, 0, false, t)
     const nearby = d2 < 25
     npc.blink(t + idx * 0.36)
 
@@ -569,13 +619,17 @@ export function createLivingWorld({ scene, npcs, sites, houses, hasModel, prop, 
     for (let i = 5; i < 9 && i < npcs.length; i++) {
       const npc = npcs[i]
       const { root: n, head, arms, elbows, torso } = npc
-      n.visible = n.position.distanceToSquared(p) < 1850
-      if (!n.visible) continue
-      const nearby = n.position.distanceToSquared(p) < 25
+      const d2 = n.position.distanceToSquared(p)
+      if (d2 > LOD_PROXY_D2) {
+        applyNpcLod(npc, d2, 0, false, t)
+        continue
+      }
+      const nearby = d2 < 25
       const targetYaw = nearby
         ? PI + atan2(p.x - n.position.x, p.z - n.position.z)
         : PI + sin(i * 1.5) * 0.63
       n.rotation.y = angleLerp(n.rotation.y, targetYaw, dt ? Math.min(1, dt * 8) : 1)
+      if (applyNpcLod(npc, d2, 0, false, t + i * 0.6) !== 'full') continue
       npc.blink(t + i * 0.36)
       head.rotation.y = 0.14 * sin(t + i)
       torso.rotation.z = 0.026 * sin(t * 1.3 + i)
@@ -590,7 +644,6 @@ export function createLivingWorld({ scene, npcs, sites, houses, hasModel, prop, 
       const { npc } = st
       const { root: n, legs, knees, arms, elbows, head, torso } = npc
       const d2 = n.position.distanceToSquared(p)
-      n.visible = d2 < 1900
 
       const nearby = d2 < 20
       const hearingPulse =
@@ -633,7 +686,7 @@ export function createLivingWorld({ scene, npcs, sites, houses, hasModel, prop, 
       }
 
       n.rotation.y = st.yaw
-      if (!n.visible) continue
+      if (applyNpcLod(npc, d2, st.walk, moving, t + sIdx * 0.5) !== 'full') continue
       npc.blink(t + sIdx * 0.49)
       n.position.y = moving ? abs(sin(st.walk)) * 0.045 : 0
       for (let k = 0; k < 2; k++) {
@@ -656,10 +709,11 @@ export function createLivingWorld({ scene, npcs, sites, houses, hasModel, prop, 
       head.rotation.y = moving ? -torso.rotation.y : 0.16 * sin(t * 0.9 + sIdx)
     }
 
-    // 4. Update grounded contact shadows under all NPCs
+    // 4. Update grounded contact shadows under all NPCs (full + proxy)
     for (let i = 0; i < allNpcs.length; i++) {
       const pos = allNpcs[i].root.position
-      if (!allNpcs[i].root.visible) {
+      const isShown = allNpcs[i].root.visible || Boolean(allNpcs[i]._proxy?.root.visible)
+      if (!isShown) {
         dummy.position.set(0, -50, 0)
         dummy.scale.setScalar(0.001)
       } else {

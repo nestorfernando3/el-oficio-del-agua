@@ -92,6 +92,12 @@ Las seis épocas están disponibles en **Crónica de épocas**. En la **Época V
 
 Con los tres oficios y el *Sello de los Pergaminos*, acércate al **Monolito del Círculo del Agua** en la plaza y pulsa **E** para contemplar el Gran Epílogo de la Saga. Su avance se conserva aparte en `macondo-cronica-v1`.
 
+## Álbum de Estampas, Modo Postal y Rostros de Macondo
+
+- **Álbum de Estampas:** ábrelo desde la portada, el cuaderno (**J**) o la pausa (**Esc**) para recorrer las **50 láminas originales** de las seis épocas con filtros por capítulo y descargar cualquiera como **postal PNG enmarcada (`1200×800`)**.
+- **Modo Postal (`P`):** mientras paseas por cualquiera de las seis épocas, pulsa **P** para ocultar la interfaz, encuadrar la escena 3D en un visor dorado y descargar una postal PNG en vivo; pulsa **P** o **Esc** para volver.
+- **Rostros de Macondo (18 personajes en 3D):** desde la portada o cualquier cuaderno puedes recorrer e inspeccionar en 3D a los **18 habitantes** de las seis épocas (con carga bajo demanda de cada capítulo en la versión web).
+
 ## Sonido, calidad gráfica y guardado
 
 El icono de altavoz en la esquina superior activa o silencia la banda sonora caribeña original y el paisaje sonoro espacial del río, las aves y los oficios. En el menú de pausa (**Esc**) puedes cambiar la **Calidad visual** entre **Alta** (mapeo fílmico y resplandor HDR) y **Estándar** (rendimiento ligero en equipos modestos), volver al puente o iniciar una partida nueva con confirmación.

@@ -1,6 +1,6 @@
-# Macondo · El oficio del agua
+# Macondo · El oficio del agua (`v2.0.0` · Edición Completa de las 6 Épocas)
 
-> **Juego narrativo 3D WebGL 2 de software libre** inspirado en el realismo mágico del Caribe colombiano. Explora a pie una aldea ribereña tallada en madera y acuarela cálida, reúne cinco sonidos del agua, resuelve casas encantadas, navega la ciénaga en canoa y recorre la **Crónica por Épocas**.
+> **Juego narrativo 3D WebGL 2 de software libre** inspirado en el realismo mágico del Caribe colombiano. Explora a pie seis épocas completas de Macondo talladas en madera y acuarela cálida, reúne sonidos del agua, resuelve ocho encantos 3D, navega la ciénaga en canoa, colecciona 50 estampas descargables y captura postales en vivo.
 
 ### ▶ [Jugar ahora en el navegador (GitHub Pages)](https://nestorfernando3.github.io/el-oficio-del-agua/)
 
@@ -38,11 +38,24 @@
 |---|---|---|
 | ![Aldea bajo el diluvio](docs/capturas/Cap6_Diluvio.png) | ![Cuarto de los Pergaminos](docs/capturas/Cap6_Cuarto.png) | ![Gran Epílogo de la Saga](docs/capturas/Cap6_Final.png) |
 
-## Características principales
-- **Motor WebGL 2 en Three.js** con **99 modelos GLB** procedurales con oclusión ambiental en vértices (AO), **18 personajes 3D articulados**, mapas PBR sin costuras, sombreado de viento en GPU, reflejos y cáusticas en el río, mapeo tonal ACES y resplandor selectivo (conmutable entre calidad **Alta** y **Estándar**).
-- **Suite ilustrada y banda sonora original:** **50 ilustraciones WebP**, mapas cartográficos interactivos para cada una de las 6 épocas y **9 pistas caribeñas** en bucle con paisaje sonoro espacial.
-- **Accesibilidad y móvil:** controles táctiles adaptativos, objetivos `>= 44×44 px`, trampa de foco en diálogos, soporte para `prefers-reduced-motion` y verificación en 6 resoluciones (`320×568` hasta `1440×900`).
-- **Build Dual:** versión modular ligera (`< 2 MB` inicial + carga por capítulo) para web y archivo autónomo `Macondo.html` para uso sin conexión.
+| Álbum de 50 Estampas (`v2.0.0`) | Modo Postal en vivo (`P`) | 18 Rostros 3D interactivos (`6×3`) |
+|---|---|---|
+| ![Álbum de Estampas](docs/capturas/Album_Estampas.png) | ![Modo Postal](docs/capturas/Modo_Postal.png) | ![Rostros de Macondo](docs/capturas/Rostros.png) |
+
+## Características principales (`v2.0.0` · Ola Maestra)
+- **Motor WebGL 2 optimizado con LOD espacial (`perf_lod.js`):** **99 modelos GLB** procedurales con oclusión ambiental en vértices (AO), **18 personajes 3D articulados** (galería interactiva `1 / 18`..`18 / 18` con carga perezosa por época), mapas PBR sin costuras, sombreado de viento en GPU, reflejos y cáusticas en el río, mapeo tonal ACES y resplandor selectivo (conmutable entre calidad **Alta** y **Estándar**). Reducción de **`-70 %` a `-76 %`** de triángulos en la aldea preservando el 100 % del detalle cercano.
+- **Álbum de Estampas y Modo Postal (`P`):** colección filtrable de **50 ilustraciones WebP originales** con descarga en postal PNG `1200×800`, visor fotográfico **Modo Postal** con captura WebGL en vivo y transición poética de `1,2 s` entre épocas con continuidad directa en los epílogos.
+- **Banda sonora y audio espacial:** **9 pistas caribeñas originales** en bucle con paisajes sonoros espaciales y **reverberación procedural `ConvolverNode`** que envuelve automáticamente los 8 encantos interiores y el Patio de las Mareas.
+- **Accesibilidad y móvil:** controles táctiles adaptativos, objetivos `>= 44×44 px`, botón de cierre `#close` siempre visible (`sticky`), trampa de foco en diálogos, soporte para `prefers-reduced-motion` y verificación en 6 resoluciones (`320×568` hasta `1440×900`).
+- **Build Dual:** versión modular ligera (`1,61 MB` inicial + 6 chunks de época `2,18–11,20 MB`) para GitHub Pages y archivo autónomo `Macondo.html` (`33,08 MB` con `gzip` integrado) para jugar 100 % sin conexión.
+
+## Rendimiento WebGL 2 (`v1.5.0` → `v2.0.0`)
+| Escena (`1280×800`, `dist/` modular) | `v1.5.0` | `v2.0.0` | Mejora |
+|---|---:|---:|---:|
+| Aldea / Puente (`Puente.png`) | 2.955.464 tris | **887.595 tris** | **-70,0 %** |
+| Plaza · Pulso (`Plaza_Pulso.png`) | 2.630.346 tris | **724.874 tris** | **-72,4 %** |
+| Orilla · Lavanderas (`Lavanderas.png`) | 1.933.942 tris | **456.921 tris** | **-76,4 %** |
+| Mercado (`Mercado.png`) | 2.906.098 tris | **857.827 tris** | **-70,5 %** |
 
 ## Controles esenciales
 | Acción | Control |
@@ -51,6 +64,7 @@
 | Girar cámara y zoom | Arrastrar ratón o `Q` / `F` · Rueda · `R` al norte |
 | Interactuar / Entrar | `E` o botón en pantalla |
 | Llamar la memoria | `Espacio` o `V` |
+| Modo Postal (captura PNG en vivo) | `P` (`Esc` para salir) |
 | Cuaderno / Mapa / Rastro | `J` · `M` · `G` |
 | Pausa / Salir | `Esc` |
 
@@ -64,6 +78,7 @@ Consulta [ROADMAP.md](ROADMAP.md) para el seguimiento detallado de la saga de 6 
 4. **Época IV — El tiempo detenido y los talleres** (`v1.3.0`, jugable)
 5. **Época V — El tren amarillo y el salitre** (`v1.4.0`, jugable)
 6. **Época VI — El diluvio y los pergaminos** (`v1.5.0`, jugable · **Saga completa 6/6**)
+7. **Ola Maestra — Edición Completa** (`v2.0.0`, publicada · LOD espacial `-70 %`, reverberación `ConvolverNode`, Álbum de 50 Estampas, Modo Postal `P` y 18 Rostros 3D interactivos)
 
 ## Compilar y verificar localmente
 Requiere Node.js 20+.

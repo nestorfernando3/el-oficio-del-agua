@@ -267,51 +267,134 @@ export function inhabitant(scene, name, x, z, size = 1) {
   return { root, legs, knees, arms, elbows, head, torso, blink }
 }
 
-// Reuse the exact joint hierarchy and materials from the campaign.
-export function gallery(gl) {
-  const baseRows = [
+// Reuse the exact joint hierarchy and materials from the campaign (all 18 saga characters).
+export function gallery(gl, { ensureChapterModels } = {}) {
+  const allRows = [
     [
       'viajero',
       'El viajero',
       'El puente',
       'Lleva en el morral la última carta en la que su madre escribió su nombre.',
+      'cap-01-aldea-del-agua',
     ],
-    ['elena', 'Elena', 'Las lavanderas', 'Reconoce las lluvias por el peso que dejan en una sábana.'],
+    [
+      'elena',
+      'Elena',
+      'Las lavanderas',
+      'Reconoce las lluvias por el peso que dejan en una sábana.',
+      'cap-01-aldea-del-agua',
+    ],
     [
       'ines',
       'Inés',
       'Las begonias',
       'Cada tarde guarda en los platos de las macetas el agua del día siguiente.',
+      'cap-01-aldea-del-agua',
     ],
     [
       'saul',
       'Saúl',
       'La platería',
       'Sabe cuándo un pez de plata va a respirar por el sonido de su martillo.',
+      'cap-01-aldea-del-agua',
     ],
     [
       'tomasa',
       'Tomasa',
       'El tendedero',
       'Orienta las veletas para que su hermano encuentre el camino de regreso.',
+      'cap-01-aldea-del-agua',
     ],
     [
       'jacinta',
       'Jacinta',
       'La feria del hielo',
       'Encerró en una caja de cedro el ruido de la primera lluvia.',
+      'cap-01-aldea-del-agua',
     ],
     [
       'remero',
       'El remero',
       'El embarcadero',
       'Todas las mañanas recoge las semillas que traen las canoas vacías.',
+      'cap-01-aldea-del-agua',
     ],
     [
       'alfarera',
       'La alfarera',
       'Los hornos',
       'Conserva en el barro las voces de quienes beben de sus vasijas.',
+      'cap-01-aldea-del-agua',
+    ],
+    [
+      'melchor',
+      'Melchor',
+      'Época II · Carro de los Imanes',
+      'Trae en su morral lingotes de hierro, mapas de mares lejanos y la paciencia de quien cruzó siete ríos.',
+      'cap-02-caravana-del-hielo',
+    ],
+    [
+      'candelaria',
+      'Candelaria',
+      'Época II · Carpa del Hielo',
+      'Sabe pulir lentes de bronce y leer en el brillo del hielo el agua que bajó de la sierra.',
+      'cap-02-caravana-del-hielo',
+    ],
+    [
+      'amparo',
+      'Amparo',
+      'Época III · Botica Nocturna',
+      'Mide infusiones de toronjil y rocío lunar para mantener despierto el recuerdo cuando falta el descanso.',
+      'cap-03-vigilia-de-los-nombres',
+    ],
+    [
+      'mateo',
+      'Mateo',
+      'Época III · Mesa de Tintas',
+      'Lleva los dedos manchados de tinta de nogal y un morral lleno de cordeles para rotular la aldea entera.',
+      'cap-03-vigilia-de-los-nombres',
+    ],
+    [
+      'coronel',
+      'El Platero',
+      'Época IV · Taller de Platería',
+      'Prefiere el timbre limpio del yunque a las promesas largas y mide la tarde por el temple del oro.',
+      'cap-04-tiempo-detenido',
+    ],
+    [
+      'soledad',
+      'Soledad',
+      'Época IV · Corredor de las Cartas',
+      'Custodia en la galería de sombra las cartas sin fecha y los hilos que unen la casa con la plaza.',
+      'cap-04-tiempo-detenido',
+    ],
+    [
+      'maquinista',
+      'El Maquinista',
+      'Época V · Semáforo de la Vía',
+      'Mide las distancias del trópico en paladas de carbón, gotas de aceite y silbidos de bronce.',
+      'cap-05-tren-amarillo',
+    ],
+    [
+      'proyeccionista',
+      'La Proyeccionista',
+      'Época V · Carpa del Cinematógrafo',
+      'Hace caminar las sombras sobre la lona con el pulso exacto de una muñeca paciente.',
+      'cap-05-tren-amarillo',
+    ],
+    [
+      'archivista',
+      'La Archivista',
+      'Época VI · Mesa de los Pergaminos',
+      'Custodia los folios que ningún aguacero pudo borrar y lee el hilo secreto que une cada época.',
+      'cap-06-diluvio-y-pergaminos',
+    ],
+    [
+      'pregonero',
+      'El Pregonero',
+      'Época VI · Pasarela de los Diques',
+      'Mide la altura del agua con una vara de cedro y anuncia cuándo el viento cambia de rumbo.',
+      'cap-06-diluvio-y-pergaminos',
     ],
   ]
   const s = new T.Scene(),
@@ -327,6 +410,7 @@ export function gallery(gl) {
   const actorCache = new Map()
   function ensureActor(name) {
     if (actorCache.has(name)) return actorCache.get(name)
+    if (!hasModel(name, 'head')) return null
     const person = inhabitant(s, name, 0, 0)
     person.root.rotation.set(0, Math.PI + 0.145, 0)
     person.head.rotation.set(0, 0, 0)
@@ -338,7 +422,7 @@ export function gallery(gl) {
     const spanX = box.max.x - box.min.x + 0.05
     const frame = {
       centerY: Math.max(1.6, maxY - 0.255),
-      zoomHalf: Math.min(0.308, Math.max(0.255, spanY * 0.52, spanX * 0.38)),
+      zoomHalf: Math.min(0.312, Math.max(0.255, spanY * 0.52, spanX * 0.38)),
       cameoHalf: Math.min(0.22, Math.max(0.185, spanY * 0.5, spanX * 0.42)),
     }
     const entry = { person, frame }
@@ -346,39 +430,48 @@ export function gallery(gl) {
     return entry
   }
 
-  const baseEntries = baseRows.map(([name]) => ensureActor(name))
-  let rows = [...baseRows]
-  let people = baseEntries.map((e) => e.person)
-  let headFrames = baseEntries.map((e) => e.frame)
-
-  function setExtraRows(extraRows = []) {
-    const extras = Array.isArray(extraRows)
-      ? extraRows.filter((row) => Array.isArray(row) && row[0] && hasModel(row[0], 'head'))
-      : []
-    const nextRows = [...baseRows, ...extras]
-    const changed =
-      nextRows.length !== rows.length || nextRows.some((r, idx) => r[0] !== rows[idx]?.[0])
-    rows = nextRows
-    const entries = rows.map(([name]) => ensureActor(name))
-    people = entries.map((e) => e.person)
-    headFrames = entries.map((e) => e.frame)
-    for (const { person } of actorCache.values()) person.root.visible = false
-    if (changed) i = 0
-  }
-
+  const baseEntries = allRows.slice(0, 8).map(([name]) => ensureActor(name))
+  const rows = [...allRows]
   const ui = document.getElementById('reparto')
   let i = 0,
     angle = 0.145,
     zoom = true,
-    drag = null
+    drag = null,
+    loadToken = 0
+
+  function showCurrent() {
+    const [name, title, place, bio, slug] = rows[i]
+    ui.querySelector('h2').textContent = title
+    ui.querySelector('p').textContent = bio
+    for (const { person } of actorCache.values()) person.root.visible = false
+    const existing = ensureActor(name)
+    if (existing) {
+      ui.querySelector('small').textContent = place + '   ·   ' + (i + 1) + ' / ' + rows.length
+      existing.person.root.visible = true
+      return
+    }
+    ui.querySelector('small').textContent = place + '   ·   Cargando retrato…'
+    if (typeof ensureChapterModels === 'function' && slug) {
+      const tok = ++loadToken
+      ensureChapterModels(slug)
+        .then(() => {
+          if (tok !== loadToken || rows[i][0] !== name) return
+          const loaded = ensureActor(name)
+          ui.querySelector('small').textContent = place + '   ·   ' + (i + 1) + ' / ' + rows.length
+          if (loaded) loaded.person.root.visible = true
+        })
+        .catch(() => {
+          if (tok !== loadToken) return
+          ui.querySelector('small').textContent = place + '   ·   ' + (i + 1) + ' / ' + rows.length
+        })
+    }
+  }
+
   function step(d) {
     i = (i + rows.length + d) % rows.length
     angle = 0.145
-    ui.querySelector('h2').textContent = rows[i][1]
-    ui.querySelector('small').textContent = rows[i][2] + '   ·   ' + (i + 1) + ' / ' + rows.length
-    ui.querySelector('p').textContent = rows[i][3]
-    for (const { person } of actorCache.values()) person.root.visible = false
-    people[i].root.visible = true
+    loadToken++
+    showCurrent()
   }
   ui.querySelector('#anterior').onclick = () => step(-1)
   ui.querySelector('#siguiente').onclick = () => step(1)
@@ -436,10 +529,15 @@ export function gallery(gl) {
       cameos.set(id, card)
       return card
     },
-    setExtraRows,
-    open(extraRows = []) {
-      setExtraRows(extraRows)
+    setExtraRows() {},
+    open(startSlug = null) {
       zoom = true
+      if (typeof startSlug === 'string' && startSlug) {
+        const idx = rows.findIndex((r) => r[4] === startSlug)
+        if (idx >= 0) i = idx
+      } else {
+        i = 0
+      }
       ui.querySelector('#detalle').textContent = 'Cuerpo entero'
       ui.hidden = false
       step(0)
@@ -449,7 +547,12 @@ export function gallery(gl) {
       angle += delta
     },
     render(t, ratio) {
-      const { root, elbows, head, torso, blink } = people[i]
+      const entry = actorCache.get(rows[i][0])
+      if (!entry) {
+        gl.render(s, cam)
+        return
+      }
+      const { root, elbows, head, torso, blink } = entry.person
       blink(t)
       root.rotation.y = Math.PI + angle
       elbows[0].rotation.x = 0.22 + 0.048 * Math.sin(t * 2)
@@ -457,7 +560,7 @@ export function gallery(gl) {
       head.rotation.y = 0.074 * Math.sin(t)
       head.rotation.z = 0.021 * Math.sin(0.97 * t + i)
       torso.rotation.z = 0.013 * Math.sin(2 * t)
-      const frame = headFrames[i] || { centerY: 1.598, zoomHalf: 0.255 }
+      const frame = entry.frame || { centerY: 1.598, zoomHalf: 0.255 }
       const portrait = ratio < 0.96,
         h = (zoom ? frame.zoomHalf : 1.09) * (portrait ? 1.58 : 1)
       cam.left = -h * ratio

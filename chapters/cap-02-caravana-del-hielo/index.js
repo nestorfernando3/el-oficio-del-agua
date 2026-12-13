@@ -796,8 +796,12 @@ export function createCap2Chapter(ctx = {}) {
         '<p><b>' +
         state.trials.size +
         ' / 3 pruebas</b> de la feria　·　<b>Sello del Astrolabio</b> reunido</p>' +
-        '<p>Puedes seguir recorriendo la Explanada Norte o abrir la Crónica de épocas para volver a la Época I.</p>',
+        '<p>Continúa hacia la Época III, sigue en la feria o abre la Crónica de épocas.</p>',
       [
+        [
+          'Continuar a Época III →',
+          () => ctx.enterChapter?.('cap-03-vigilia-de-los-nombres') || ctx.openChronicle?.(),
+        ],
         ['Seguir en la feria', () => ctx.modal?.()],
         ['Crónica de épocas', () => ctx.openChronicle?.()],
       ],

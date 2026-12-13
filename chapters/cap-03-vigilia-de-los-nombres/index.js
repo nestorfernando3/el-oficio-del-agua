@@ -824,8 +824,12 @@ export function createCap3Chapter(ctx = {}) {
         '<p><b>' +
         state.trials.size +
         ' / 3 pruebas</b> de la vigilia　·　<b>Sala de los Letreros Vivos</b> restaurada</p>' +
-        '<p>Puedes seguir recorriendo la plaza bajo la luna o abrir la Crónica de épocas para elegir otra etapa.</p>',
+        '<p>Continúa hacia la Época IV, sigue en la vigilia o abre la Crónica de épocas.</p>',
       [
+        [
+          'Continuar a Época IV →',
+          () => ctx.enterChapter?.('cap-04-tiempo-detenido') || ctx.openChronicle?.(),
+        ],
         ['Seguir en la vigilia', () => ctx.modal?.()],
         ['Crónica de épocas', () => ctx.openChronicle?.()],
       ],

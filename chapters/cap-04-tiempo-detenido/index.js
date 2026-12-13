@@ -826,8 +826,12 @@ export function createCap4Chapter(ctx = {}) {
         ' / 3 pruebas</b> de los talleres　·　<b>' +
         (CAP4_ENCANTO.sello || 'Sello de la Filigrana') +
         '</b> reunido</p>' +
-        '<p>Puedes seguir recorriendo el barrio artesano o abrir la Crónica de épocas para avanzar o volver a la Época I.</p>',
+        '<p>Continúa hacia la Época V, sigue en el patio o abre la Crónica de épocas.</p>',
       [
+        [
+          'Continuar a Época V →',
+          () => ctx.enterChapter?.('cap-05-tren-amarillo') || ctx.openChronicle?.(),
+        ],
         ['Seguir en el patio', () => ctx.modal?.()],
         ['Crónica de épocas', () => ctx.openChronicle?.()],
       ],

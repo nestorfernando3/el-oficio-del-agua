@@ -403,9 +403,9 @@ export function runCap5Trial({
     const STATE_LABELS = ['Vía libre', 'Desvío', 'Alto']
 
     const semaphores = [
-      { id: 0, label: 'Semáforo I', x: 122, y: 92, state: 1, armAngle: 0.4 },
-      { id: 1, label: 'Aguja central', x: 214, y: 92, state: 2, armAngle: 0.85 },
-      { id: 2, label: 'Semáforo II', x: 306, y: 92, state: 1, armAngle: 0.4 },
+      { id: 0, label: 'Semáforo I', x: 114, y: 92, state: 1, armAngle: 0.4 },
+      { id: 1, label: 'Aguja central', x: 186, y: 92, state: 2, armAngle: 0.85 },
+      { id: 2, label: 'Semáforo II', x: 258, y: 92, state: 1, armAngle: 0.4 },
     ]
 
     let pressure = 84
@@ -563,22 +563,22 @@ export function runCap5Trial({
       ctx.fillStyle = '#8d785b'
       ctx.fillRect(0, 154, W - 78, 38)
 
-      // Wooden station canopy on right-center
+      // Wooden station canopy on right-center (clear of Semaphore 3 & brass gauge)
       ctx.fillStyle = '#7b4927'
-      ctx.fillRect(288, 102, 70, 52)
+      ctx.fillRect(294, 102, 66, 52)
       ctx.fillStyle = '#c97a2c'
       ctx.beginPath()
-      ctx.moveTo(278, 104)
-      ctx.lineTo(323, 82)
-      ctx.lineTo(368, 104)
+      ctx.moveTo(286, 104)
+      ctx.lineTo(327, 82)
+      ctx.lineTo(364, 104)
       ctx.closePath()
       ctx.fill()
       ctx.fillStyle = '#f5dfb2'
-      ctx.fillRect(297, 114, 52, 16)
+      ctx.fillRect(301, 114, 52, 16)
       ctx.fillStyle = '#4f2c15'
       ctx.font = '700 8px sans-serif'
       ctx.textAlign = 'center'
-      ctx.fillText('MACONDO', 323, 125)
+      ctx.fillText('MACONDO', 327, 125)
 
       // Railway sleepers
       ctx.fillStyle = '#53351f'

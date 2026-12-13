@@ -12,9 +12,113 @@ const MODE_TRACK = {
 }
 
 const CROSSFADE_SEC = 1.6
+const REVERB_WET_MAX = 0.75
+const REVERB_WET_INDOOR = 0.36
+const REVERB_WET_COURT = 0.22
+const REVERB_MUSIC_SEND_INDOOR = 0.18
+const REVERB_AMB_SEND_INDOOR = 0.10
+const REVERB_TIME_CONST = 0.25
 
 function clamp(v, lo, hi) {
   return v < lo ? lo : v > hi ? hi : v
+}
+
+function musicSendForWet(wet) {
+  if (wet <= 0.0001) return 0.0
+  return clamp((wet / REVERB_WET_INDOOR) * REVERB_MUSIC_SEND_INDOOR, 0, REVERB_MUSIC_SEND_INDOOR)
+}
+
+function ambSendForWet(wet) {
+  if (wet <= 0.0001) return 0.0
+  return clamp((wet / REVERB_WET_INDOOR) * REVERB_AMB_SEND_INDOOR, 0, REVERB_AMB_SEND_INDOOR)
+}
+
+export function createReverbImpulse(ac, duration = 1.9, decay = 2.6) {
+  const sr = ac.sampleRate || 44100
+  const safeDur = clamp(Number.isFinite(duration) ? duration : 1.9, 0.15, 6.0)
+  const safeDecay = clamp(Number.isFinite(decay) ? decay : 2.6, 0.4, 8.0)
+  const len = Math.max(1, Math.floor(sr * safeDur))
+  const buf = ac.createBuffer(2, len, sr)
+
+  // Warm colonial cedar-and-stone early reflections (12–68 ms), stereo-decorrelated
+  const earlyTaps = [
+    [12.4, 0.50, 0.34],
+    [17.9, -0.33, 0.46],
+    [24.6, 0.39, -0.29],
+    [32.5, -0.27, 0.35],
+    [41.2, 0.29, -0.24],
+    [49.8, -0.21, 0.25],
+    [58.7, 0.18, -0.17],
+    [66.9, -0.14, 0.16],
+  ]
+
+  // Gentle 1-pole high-pass (~110 Hz) to keep the room tail crystalline without sub-bass mud
+  const hpAlpha = 1 - Math.exp((-2 * Math.PI * 110) / sr)
+  const decayMul = Math.exp(-(safeDecay * 1.35) / sr)
+  const fcStart = 6800
+  const fcEnd = 900
+  const fcMul = Math.pow(fcEnd / fcStart, 1 / len)
+  const onsetSamples = Math.max(1, Math.floor(sr * 0.032))
+  const endFadeStart = Math.floor(len * 0.92)
+  const endFadeLen = Math.max(1, len - endFadeStart)
+
+  // Warm cedar-damped reflection pulse (~2.9 kHz LP), normalized for sample-rate independence
+  const erTau = Math.max(1, sr * 0.000055)
+  const erSpread = Math.max(3, Math.round(sr * 0.00028))
+  let erNorm = 0
+  for (let j = 0; j < erSpread; j++) erNorm += Math.exp(-j / erTau)
+
+  for (let ch = 0; ch < 2; ch++) {
+    const data = buf.getChannelData(ch)
+    let lpState = 0
+    let hpState = 0
+    let expEnv = 1.0
+    let fc = fcStart
+    let lpAlpha = 1 - Math.exp((-2 * Math.PI * fc) / sr)
+
+    // 1. Smooth exponentially decaying stereo tail with exponential HF air absorption
+    for (let i = 0; i < len; i++) {
+      if ((i & 31) === 0) {
+        lpAlpha = 1 - Math.exp((-2 * Math.PI * fc) / sr)
+      }
+      const onset = i < onsetSamples ? i / onsetSamples : 1.0
+      const endTaper = i > endFadeStart ? (len - i) / endFadeLen : 1.0
+      const env = expEnv * onset * endTaper
+
+      const white = Math.random() * 2 - 1
+      lpState += lpAlpha * (white - lpState)
+      hpState += hpAlpha * (lpState - hpState)
+      data[i] = (lpState - hpState) * env * 0.56
+
+      expEnv *= decayMul
+      fc *= fcMul
+    }
+
+    // 2. Inject early reflections (12–68 ms) with subtle L/R stone-and-cedar asymmetry
+    for (let k = 0; k < earlyTaps.length; k++) {
+      const [ms, gL, gR] = earlyTaps[k]
+      const tapGain = ch === 0 ? gL : gR
+      const idx0 = Math.floor(((ms + (ch === 1 ? 0.45 : 0)) * 0.001) * sr)
+      for (let j = 0; j < erSpread; j++) {
+        const idx = idx0 + j
+        if (idx >= len) break
+        data[idx] += (tapGain * Math.exp(-j / erTau)) / erNorm
+      }
+    }
+
+    // 3. Peak-safety normalization
+    let peak = 0
+    for (let i = 0; i < len; i++) {
+      const a = Math.abs(data[i])
+      if (a > peak) peak = a
+    }
+    if (peak > 0.88) {
+      const scale = 0.88 / peak
+      for (let i = 0; i < len; i++) data[i] *= scale
+    }
+  }
+
+  return buf
 }
 
 function base64ToArrayBuffer(dataUri) {
@@ -79,6 +183,13 @@ export function createAudio({ audioMap = {}, enabled = true } = {}) {
   let musicBus = null
   let ambBus = null
   let sfxBus = null
+  let reverbConvolver = null
+  let reverbWetGain = null
+  let reverbSendSfx = null
+  let reverbSendMusic = null
+  let reverbSendAmb = null
+  let reverbLevel = 0.0
+  let scheduledReverb = null
 
   // Cached decoded soundtrack buffers
   const buffers = new Map()
@@ -161,6 +272,47 @@ export function createAudio({ audioMap = {}, enabled = true } = {}) {
       sfxBus = ac.createGain()
       sfxBus.gain.value = 0.96
       sfxBus.connect(compressor)
+
+      // Parallel procedural ConvolverNode spatial reverb bus (guarded for headless/limited browsers)
+      if (typeof ac.createConvolver === 'function') {
+        try {
+          reverbConvolver = ac.createConvolver()
+          reverbConvolver.normalize = true
+          reverbConvolver.buffer = createReverbImpulse(ac, 1.9, 2.6)
+
+          reverbWetGain = ac.createGain()
+          reverbWetGain.gain.value = reverbLevel
+
+          reverbSendSfx = ac.createGain()
+          reverbSendSfx.gain.value = 1.0
+
+          reverbSendMusic = ac.createGain()
+          reverbSendMusic.gain.value = musicSendForWet(reverbLevel)
+
+          reverbSendAmb = ac.createGain()
+          reverbSendAmb.gain.value = ambSendForWet(reverbLevel)
+
+          sfxBus.connect(reverbSendSfx)
+          reverbSendSfx.connect(reverbConvolver)
+
+          musicBus.connect(reverbSendMusic)
+          reverbSendMusic.connect(reverbConvolver)
+
+          ambBus.connect(reverbSendAmb)
+          reverbSendAmb.connect(reverbConvolver)
+
+          reverbConvolver.connect(reverbWetGain)
+          reverbWetGain.connect(compressor)
+          scheduledReverb = reverbLevel
+        } catch {
+          reverbConvolver = null
+          reverbWetGain = null
+          reverbSendSfx = null
+          reverbSendMusic = null
+          reverbSendAmb = null
+          scheduledReverb = null
+        }
+      }
 
       whiteNoiseBuf = createNoiseBuffer(ac, 2.0, 'white')
       initAmbientLayers()
@@ -582,9 +734,32 @@ export function createAudio({ audioMap = {}, enabled = true } = {}) {
     } catch {}
   }
 
+  function setReverb(wet = 0) {
+    const next = clamp(Number.isFinite(wet) ? wet : 0, 0, REVERB_WET_MAX)
+    reverbLevel = next
+    if (!ac || !reverbWetGain) return
+    if (scheduledReverb !== null && Math.abs(next - scheduledReverb) < 1e-5) return
+    scheduledReverb = next
+    try {
+      const now = ac.currentTime
+      reverbWetGain.gain.setTargetAtTime(next, now, REVERB_TIME_CONST)
+      if (reverbSendMusic) {
+        reverbSendMusic.gain.setTargetAtTime(musicSendForWet(next), now, REVERB_TIME_CONST)
+      }
+      if (reverbSendAmb) {
+        reverbSendAmb.gain.setTargetAtTime(ambSendForWet(next), now, REVERB_TIME_CONST)
+      }
+    } catch {}
+  }
+
+  function getReverbLevel() {
+    return reverbLevel
+  }
+
   function setMode(modeName) {
     if (!modeName) return
     currentMode = modeName
+    setReverb(modeName === 'indoor' ? REVERB_WET_INDOOR : modeName === 'court' ? REVERB_WET_COURT : 0.0)
     const nextTrack = MODE_TRACK[modeName] || (audioMap && audioMap[modeName] ? modeName : null)
     if (!nextTrack) return
     desiredTrack = nextTrack
@@ -598,10 +773,11 @@ export function createAudio({ audioMap = {}, enabled = true } = {}) {
   }
 
   function updateAmbient({ mode = currentMode, x = 0, z = 0, rain = false, inside = false, t = 0 } = {}) {
+    const isIndoor = inside === true || mode === 'indoor'
+    setReverb(isIndoor ? REVERB_WET_INDOOR : mode === 'court' ? REVERB_WET_COURT : 0.0)
     if (!canSound() || !amb) return
     try {
       const now = ac.currentTime
-      const isIndoor = inside || mode === 'indoor'
 
       // 1. River babble attenuation
       let riverLevel = 0.0
@@ -1041,6 +1217,8 @@ export function createAudio({ audioMap = {}, enabled = true } = {}) {
     setEnabled,
     isEnabled: () => isEnabled,
     setMode,
+    setReverb,
+    getReverbLevel,
     updateAmbient,
     tone,
     footstep,

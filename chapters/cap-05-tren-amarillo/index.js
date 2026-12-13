@@ -807,8 +807,12 @@ export function createCap5Chapter(ctx = {}) {
         '<p><b>' +
         state.trials.size +
         ' / 3 pruebas</b> de la estación　·　<b>Sello del Cinematógrafo</b> reunido</p>' +
-        '<p>Puedes seguir recorriendo el andén cubierto de flores o abrir la Crónica de épocas para visitar cualquier época.</p>',
+        '<p>Continúa hacia la Época VI, sigue en la estación o abre la Crónica de épocas.</p>',
       [
+        [
+          'Continuar a Época VI →',
+          () => ctx.enterChapter?.('cap-06-diluvio-y-pergaminos') || ctx.openChronicle?.(),
+        ],
         ['Seguir en la estación', () => ctx.modal?.()],
         ['Crónica de épocas', () => ctx.openChronicle?.()],
       ],
