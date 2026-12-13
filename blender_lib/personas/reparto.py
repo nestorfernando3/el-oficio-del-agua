@@ -1,10 +1,11 @@
 """Blender 3.6/4.2. Piezas en metros, +Y hacia la cara, Z vertical.
 
-Reparto articulado de 16 personajes (8 de la Época I + 2 de la Época II:
+Reparto articulado de 18 personajes (8 de la Época I + 2 de la Época II:
 Melchor el caminante y Candelaria la vidriera + 2 de la Época III:
 Amparo la boticaria y Mateo el escribano + 2 de la Época IV:
 El Platero silencioso y Soledad la tejedora + 2 de la Época V:
-El Maquinista y La Proyeccionista). Conserva intactos los 10
+El Maquinista y La Proyeccionista + 2 de la Época VI:
+La Archivista y El Pregonero). Conserva intactos los 10
 personajes originales cuando se ejecuta directamente o desde build_personas.py.
 """
 from __future__ import annotations
@@ -67,11 +68,14 @@ CAST = [
     # Época V — El tren amarillo y el salitre
     ('maquinista', '88492e', '1b2d4a', '172236', '231918', 'bf2826'),
     ('proyeccionista', 'c27c57', 'f7edd8', '5a2130', '4b231b', 'a92431'),
+    # Época VI — El diluvio y los pergaminos
+    ('archivista', 'a16143', '1a4459', '1d4652', '2b282d', 'dfa43e'),
+    ('pregonero', '7e4128', '9a7632', '202d38', '3a373a', '4a341e'),
 ]
 cast = CAST
 CAST_IDS = tuple(row[0] for row in CAST)
 CAST_INDEX = {row[0]: idx for idx, row in enumerate(CAST)}
-FEMALE_INDICES = {1, 2, 4, 5, 7, 9, 10, 13, 15}
+FEMALE_INDICES = {1, 2, 4, 5, 7, 9, 10, 13, 15, 16}
 
 CAST_META = {
     'viajero': {'chapter': 'cap-01-oficio-del-agua', 'role': 'El viajero'},
@@ -90,6 +94,8 @@ CAST_META = {
     'soledad': {'chapter': 'cap-04-tiempo-detenido', 'role': 'Soledad, tejedora del patio'},
     'maquinista': {'chapter': 'cap-05-tren-amarillo', 'role': 'El Maquinista del tren amarillo'},
     'proyeccionista': {'chapter': 'cap-05-tren-amarillo', 'role': 'La Proyeccionista del cinematógrafo'},
+    'archivista': {'chapter': 'cap-06-diluvio-y-pergaminos', 'role': 'La Archivista de los pergaminos'},
+    'pregonero': {'chapter': 'cap-06-diluvio-y-pergaminos', 'role': 'El Pregonero, vigía del viento'},
 }
 
 CREAM = 'ffedcb'
@@ -1138,6 +1144,96 @@ def _add_fairground_beret(V, F, crimson_hex, shadow_hex, gold_hex, ribbon_hex):
     _add_line(V, F, gold_hex, (bx, by, bz), (bx + 0.006, by - 0.036, bz - 0.056), 0.006, 0.003, n=5)
 
 
+def _add_rain_hood_cowl(V, F, cloak_hex, inner_hex, gold_hex):
+    """La Archivista's sculpted teal-indigo rain-cloak hood framing head & full hair cleanly (max Z ~ 1.85 m)."""
+    n = 24
+    hood_levels = [
+        (1.462, 0.136, 0.134, -0.010, 0.62 * pi),
+        (1.545, 0.146, 0.148, -0.012, 0.64 * pi),
+        (1.635, 0.152, 0.158, -0.008, 0.66 * pi),
+        (1.720, 0.148, 0.162, -0.002, 0.70 * pi),
+        (1.792, 0.128, 0.148, 0.002, 0.75 * pi),
+        (1.836, 0.088, 0.110, -0.008, 0.84 * pi),
+        (1.852, 0.036, 0.056, -0.020, 0.94 * pi),
+    ]
+    out_rings = []
+    in_rings = []
+    thick = 0.011
+    for z, rx, ry, oy, half_span in hood_levels:
+        o_r = []
+        i_r = []
+        a0 = 1.5 * pi - half_span
+        a1 = 1.5 * pi + half_span
+        for j in range(n + 1):
+            t = j / n
+            a = a0 + (a1 - a0) * t
+            fold = 1.0 + 0.015 * sin(6.0 * pi * t) * sin(pi * t)
+            xo = rx * cos(a) * fold
+            yo = ry * sin(a) * fold + oy
+            xi = max(0.015, rx - thick) * cos(a) * fold
+            yi = max(0.015, ry - thick) * sin(a) * fold + oy
+            o_r.append((xo, yo, z))
+            i_r.append((xi, yi, z))
+        out_rings.append(o_r)
+        in_rings.append(i_r)
+    _add_grid(V, F, [o + list(reversed(i)) for o, i in zip(out_rings, in_rings)], cloak_hex, caps=True)
+
+    left_edge = [r[0] for r in out_rings]
+    right_edge = [r[-1] for r in out_rings]
+    front_loop = list(left_edge) + list(reversed(right_edge))
+    for p0, p1 in zip(front_loop, front_loop[1:]):
+        _add_line(V, F, gold_hex, p0, p1, 0.0062, n=6)
+    _add_oval(V, F, inner_hex, 0.0, -0.056, 1.665, 0.112, 0.114, 0.116, n=14)
+
+
+def _add_coastal_storm_hat(V, F, oilskin_hex, shadow_hex, band_hex, buckle_hex):
+    """El Pregonero's wide-brimmed oilskin coastal storm hat (width 0.472m, max Z ~ 1.85m — zero portrait clip)."""
+    profile = [
+        (1.694, 0.114, 0.128, 0.000, 0.000),
+        (1.688, 0.184, 0.198, -0.009, 0.000),
+        (1.692, 0.234, 0.248, -0.016, 0.000),
+        (1.701, 0.236, 0.250, -0.016, 0.000),
+        (1.706, 0.228, 0.242, -0.014, 0.000),
+        (1.704, 0.176, 0.190, -0.007, 0.000),
+        (1.708, 0.130, 0.144, 0.000, 0.000),
+        (1.758, 0.124, 0.138, 0.000, 0.000),
+        (1.810, 0.114, 0.128, 0.000, 0.000),
+        (1.844, 0.098, 0.110, 0.000, -0.008),
+        (1.852, 0.064, 0.074, 0.000, -0.013),
+        (1.846, 0.020, 0.026, 0.000, -0.015),
+    ]
+    n = 32
+    rings = []
+    for z, rx, ry, wave, crease in profile:
+        ring = []
+        for j in range(n):
+            a = 2 * pi * j / n
+            ca, sa = cos(a), sin(a)
+            x = rx * ca
+            y = ry * sa
+            dz = wave * (sa * sa - 0.50 * ca * ca)
+            dz += crease * exp(-((x / 0.036) ** 2))
+            ring.append((x, y, z + dz))
+        rings.append(ring)
+    _add_grid(V, F, rings, oilskin_hex, caps=True)
+
+    welt_rings = []
+    for z_off in (-0.004, 0.004):
+        ring = []
+        for j in range(n):
+            a = 2 * pi * j / n
+            ca, sa = cos(a), sin(a)
+            dz = -0.016 * (sa * sa - 0.50 * ca * ca)
+            ring.append((0.237 * ca, 0.251 * sa, 1.697 + z_off + dz))
+        welt_rings.append(ring)
+    _add_grid(V, F, welt_rings, shadow_hex, caps=False)
+
+    _add_form(V, F, band_hex, [(1.710, 0.133, 0.147), (1.728, 0.131, 0.145), (1.744, 0.129, 0.143)], n=26)
+    bx, by, bz = -0.129, 0.042, 1.727
+    _add_oval(V, F, buckle_hex, bx, by, bz, 0.007, 0.014, 0.016, n=8)
+    _add_oval(V, F, band_hex, bx - 0.003, by, bz, 0.004, 0.008, 0.009, n=6)
+
+
 SAGA_FACE_SPECS = {
     # who: (W, J, E, H, T, N, M, S, L, tone, iris, female, seed, flow, fringe, curl, locks_n, locks_m)
     'amparo': (0.970, 0.96, 38.0, 9.6, 2.0, 0.96, 33.5, 6.5, 0.98, 'a76747', '6a4829', True, 41, -0.46, 66.0, 17.0, 174, 30),
@@ -1146,6 +1242,8 @@ SAGA_FACE_SPECS = {
     'soledad': (0.960, 0.93, 37.5, 10.1, 2.5, 0.93, 33.0, 7.5, 1.08, 'be7a56', '613724', True, 44, -0.32, 68.0, 19.0, 174, 30),
     'maquinista': (1.045, 1.09, 39.5, 8.8, 1.4, 1.12, 36.0, 6.8, 0.92, '945337', '4c2f20', False, 45, 0.40, 65.0, 18.0, 172, 30),
     'proyeccionista': (0.955, 0.92, 37.5, 10.3, 2.4, 0.91, 33.0, 8.2, 1.06, 'cc8660', '7d5326', True, 46, 0.58, 67.0, 21.0, 172, 30),
+    'archivista': (0.975, 0.97, 38.0, 9.2, 1.6, 0.98, 33.0, 4.8, 0.92, 'ac6c4c', '5a473a', True, 47, -0.28, 65.0, 16.0, 168, 30),
+    'pregonero': (1.050, 1.10, 39.5, 8.3, 0.9, 1.15, 36.5, 4.5, 0.88, '8a4b31', '4c3224', False, 48, 0.52, 64.0, 19.0, 168, 30),
 }
 
 
@@ -1242,7 +1340,7 @@ def sculpt_saga(who, hair_hex):
         relief += (17 if female else 21) * g(r, 12 * N) * g(z + 13, 32)
         relief += 22 * g(r, 14 * N) * g(z + 30, 11) + 5 * g(r, 6) * g(z + 40, 5)
         relief += 12 * g(r - 14 * N, 7 * N) * g(z + 36, 8) - 2 * g(r - 22 * N, 3) * g(z + 37, 8)
-        naso = 2.4 if who == 'coronel' else 1.5 if who == 'amparo' else 1.0
+        naso = 2.4 if who in ('coronel', 'pregonero') else 1.5 if who in ('amparo', 'archivista') else 1.0
         relief -= naso * g(r - (23 * N - 0.43 * (z + 40)), 4) * g(z + 54, 18)
         return depth + relief * f
 
@@ -1264,8 +1362,9 @@ def sculpt_saga(who, hair_hex):
         c = mix(c, shadow, 0.17 * g(r - E, 25) * g(z - 11, 7))
         if who == 'coronel':
             c = mix(c, (148, 154, 164), 0.28 * g(z + 96, 36) * (1 - g(r, 34) * g(z + 66, 16)))
-        elif who == 'mateo':
-            c = mix(c, (52, 42, 44), 0.22 * g(z + 96, 38) * (1 - g(r, 36) * g(z + 66, 18)))
+        elif who in ('mateo', 'pregonero'):
+            strength = 0.36 if who == 'pregonero' else 0.22
+            c = mix(c, (52, 42, 44), strength * g(z + 96, 38) * (1 - g(r, 36) * g(z + 66, 18)))
         return c
 
     def skull(u, v):
@@ -1386,7 +1485,7 @@ def sculpt_saga(who, hair_hex):
 
                 strip(4, 1, flick, 'Pestaña')
 
-        if who in ('coronel', 'amparo'):
+        if who in ('coronel', 'pregonero', 'amparo'):
             n_lines = 3 if who == 'coronel' else 2
             for j in range(n_lines):
                 def crease(u, v, _j=j):
@@ -1453,7 +1552,35 @@ def sculpt_saga(who, hair_hex):
 
             surface(28, 5, moustache_m, 'Tocado', reverse=k < 0)
 
-    hatted = who in ('mateo', 'maquinista')
+    elif who == 'pregonero':
+        for k in (-1, 1):
+            def moustache_p(u, v):
+                x = 1.0 + 39.0 * u
+                z = -52.0 - 11.0 * (u ** 1.7) + 11.5 * (v - 0.5) * sin(pi * u) ** 0.42
+                y = front(x, z) + 2.4 + 2.8 * sin(v * pi)
+                c_base = mix(hair, rgb('b8bec8'), 0.28 * (0.5 + 0.5 * cos(u * 18)))
+                return k * x, y, z, tint_light(c_base, 0.84 + 0.20 * v)
+
+            surface(26, 5, moustache_p, 'Tocado', reverse=k < 0)
+
+        def short_beard(u, v):
+            a = (u - 0.5) * pi
+            ca, sa = cos(a), sin(a)
+            z_top = -86.0 + 52.0 * (sa * sa)
+            z_bot = -132.0 + 62.0 * (sa * sa)
+            z = z_bot + (z_top - z_bot) * v
+            z_ref = max(-124.0, min(0.0, z))
+            w_s, _, _ = section(z_ref)
+            x = (w_s + 3.8 * sin(pi * v)) * sa
+            fullness = (8.0 * ca + 3.5) * sin(pi * (v ** 0.78)) + 1.6 * cos(20.0 * a) * sin(pi * v)
+            y_face = front(min(abs(x), w_s * 0.98), z_ref)
+            y = y_face + fullness - 1.2 * max(0.0, (v - 0.88) / 0.12)
+            c_b = mix(hair, rgb('bfc5ce'), 0.26 * (0.5 + 0.5 * cos(16.0 * a + v * 4)))
+            return x, y, z, tint_light(c_b, 0.80 + 0.20 * sin(pi * (v ** 0.65)))
+
+        surface(32, 10, short_beard, 'Tocado', reverse=False)
+
+    hatted = who in ('mateo', 'maquinista', 'pregonero')
 
     def locks(u, v):
         a = (u - 0.5) * 2 * pi
@@ -1484,6 +1611,11 @@ def sculpt_saga(who, hair_hex):
         elif who == 'amparo':
             streak = max(0.0, g(abs(a) - 1.15, 0.28) + 0.7 * g(abs(a) - 0.55, 0.14))
             c = mix(tint_light(hair, dye), rgb('cfd4dc'), min(0.82, 0.72 * streak))
+        elif who == 'archivista':
+            streak = g(abs(a) - 1.05, 0.22)
+            c = mix(tint_light(hair, dye), rgb('b9c1cc'), 0.45 * streak)
+        elif who == 'pregonero':
+            c = mix(tint_light(hair, dye), rgb('bfc4cc'), 0.25 * (0.5 + 0.5 * cos(wave * 0.6)))
         else:
             c = mix(tint_light(hair, dye), (228, 172, 120), 0.11 * g(v - 0.36, 0.12) * (0.7 + 0.3 * cos(wave)))
         return x, y, z, c
@@ -1522,8 +1654,8 @@ def _generate_saga_character_parts(i):
         )
         commit('thigh' + side)
 
-        boot_col = DARK_HIDE if who in ('maquinista', 'coronel') else HIDE
-        shin_col = skin if girl else pants
+        boot_col = DARK_HIDE if who in ('maquinista', 'pregonero', 'coronel') else HIDE
+        shin_col = skin if (girl and who != 'archivista') else pants
         _add_form(
             V,
             F,
@@ -1546,10 +1678,11 @@ def _generate_saga_character_parts(i):
         commit('shin' + side)
 
         x = k * shoulder_x
+        sleeve_col = '1c485e' if who == 'archivista' else shirt
         _add_form(
             V,
             F,
-            shirt,
+            sleeve_col,
             [(1.074, 0.069, 0.072), (1.11, 0.074, 0.075), (1.15, 0.067, 0.072), (1.20, 0.076, 0.081), (1.32, 0.087, 0.095), (1.377, 0.075, 0.078), (1.408, 0.051, 0.057), (1.419, 0.019, 0.022)],
             x,
             n=12,
@@ -1560,11 +1693,11 @@ def _generate_saga_character_parts(i):
             _add_form(V, F, METAL, [(1.076, 0.076, 0.078), (1.092, 0.078, 0.080)], x, n=12)
             _add_form(V, F, METAL, [(1.106, 0.077, 0.079), (1.118, 0.078, 0.080)], x, n=12)
         else:
-            cuff_col = accent if girl else CREAM
+            cuff_col = accent if (girl or who == 'pregonero') else CREAM
             _add_form(V, F, cuff_col, [(1.069, 0.075, 0.075), (1.092, 0.081, 0.084), (1.124, 0.078, 0.080)], x, n=12)
         commit('arm' + side)
 
-        forearm_col = shirt if who in ('coronel', 'maquinista') else skin
+        forearm_col = sleeve_col if who in ('coronel', 'maquinista', 'archivista') else skin
         _add_form(
             V,
             F,
@@ -1573,14 +1706,14 @@ def _generate_saga_character_parts(i):
             x,
             n=12,
         )
-        if who in ('coronel', 'maquinista'):
-            c_band = METAL if who == 'maquinista' else CREAM
+        if who in ('coronel', 'maquinista', 'archivista'):
+            c_band = METAL if who in ('maquinista', 'archivista') else CREAM
             _add_form(V, F, c_band, [(0.818, 0.039, 0.045, 0.042), (0.845, 0.043, 0.048, 0.038)], x, n=12)
         _add_oval(V, F, skin, x, 0.053, 0.761, 0.037, 0.05, 0.068, n=8)
         for j in range(4):
             _add_line(V, F, skin, (x, 0.02 + j * 0.021, 0.748), (x - k * 0.013, 0.032 + j * 0.019, 0.671 + abs(j - 2) * 0.012), 0.012, 0.009, n=5)
         _add_line(V, F, skin, (x - k * 0.018, 0.081, 0.783), (x - k * 0.035, 0.111, 0.725), 0.018, 0.011, n=5)
-        if girl:
+        if girl and who != 'archivista':
             _add_weave(V, F, METAL, x, 0.04, 0.841, 0.042, 0.045, 0.006, segs=12)
         commit('forearm' + side)
 
@@ -1604,15 +1737,16 @@ def _generate_saga_character_parts(i):
             for z, w, d, bc in ((0.196, 0.340, 0.265, METAL), (0.268, 0.314, 0.243, accent)):
                 _add_form(V, F, bc, [(z, w, d), (z + 0.018, w - 0.003, d - 0.003)], n=26, fold=0.062)
         else:
+            band_c = METAL if who == 'archivista' else accent
             for z, w, d in ((0.196, 0.340, 0.265), (0.268, 0.314, 0.243)):
-                _add_form(V, F, accent, [(z, w, d), (z + 0.018, w - 0.003, d - 0.003)], n=26, fold=0.062)
+                _add_form(V, F, band_c, [(z, w, d), (z + 0.018, w - 0.003, d - 0.003)], n=26, fold=0.062)
     else:
         _add_form(V, F, pants, [(0.816, 0.194, 0.126), (0.888, 0.198, 0.136), (0.955, 0.178, 0.112)], n=18)
         if who != 'coronel':
             _add_form(
                 V,
                 F,
-                DARK_HIDE if who == 'maquinista' else HIDE,
+                DARK_HIDE if who in ('maquinista', 'pregonero') else HIDE,
                 [(0.892, 0.215, 0.152), (0.950, 0.208, 0.148)],
                 n=20,
             )
@@ -1805,10 +1939,87 @@ def _generate_saga_character_parts(i):
         _add_oval(V, F, BRASS_HI, -0.258, 0.012, 0.892, 0.008, 0.016, 0.016, n=8)
         _add_oval(V, F, BRASS_HI, 0.078, 0.166, 1.268, 0.016, 0.008, 0.016, n=8)
 
+    elif who == 'archivista':
+        cloak_deep = '143445'
+        _add_back_cape(
+            V,
+            F,
+            cloak_deep,
+            [
+                (0.46, 0.296, 0.256, -0.028),
+                (0.76, 0.272, 0.228, -0.022),
+                (1.08, 0.246, 0.194, -0.016),
+                (1.34, 0.220, 0.158, -0.008),
+                (1.425, 0.168, 0.122, -0.004),
+            ],
+            a0=1.06 * pi,
+            a1=1.94 * pi,
+            n=16,
+            thickness=0.012,
+            fold=0.034,
+        )
+        _add_back_cape(
+            V,
+            F,
+            accent,
+            [(0.445, 0.300, 0.260, -0.029), (0.472, 0.298, 0.258, -0.028)],
+            a0=1.06 * pi,
+            a1=1.94 * pi,
+            n=16,
+            thickness=0.013,
+            fold=0.034,
+        )
+        _add_form(V, F, cloak_deep, [(1.305, 0.224, 0.160), (1.372, 0.214, 0.146), (1.422, 0.164, 0.118)], n=22, fold=0.016)
+        _add_form(V, F, accent, [(1.298, 0.228, 0.164), (1.316, 0.227, 0.162)], n=22, fold=0.016)
+        _add_form(V, F, accent, [(1.418, 0.132, 0.106), (1.466, 0.104, 0.094)], n=18)
+        _add_oval(V, F, METAL, 0.0, 0.136, 1.386, 0.020, 0.010, 0.020, n=8)
+        _add_line(V, F, HIDE, (0.208, -0.130, 0.935), (0.228, 0.055, 0.815), 0.030, n=10)
+        _add_oval(V, F, METAL, 0.208, -0.133, 0.937, 0.032, 0.014, 0.032, n=8)
+        _add_oval(V, F, METAL, 0.229, 0.058, 0.813, 0.032, 0.014, 0.032, n=8)
+        _add_line(V, F, CREAM, (0.238, -0.108, 0.958), (0.256, 0.048, 0.858), 0.020, n=8)
+
+    elif who == 'pregonero':
+        poncho_hi = 'b0863a'
+        _add_form(
+            V,
+            F,
+            poncho_hi,
+            [
+                (0.760, 0.285, 0.225),
+                (0.920, 0.268, 0.204),
+                (1.100, 0.252, 0.184),
+                (1.275, 0.244, 0.168, 0.008),
+                (1.375, 0.228, 0.144),
+                (1.425, 0.165, 0.114),
+            ],
+            n=22,
+            fold=0.042,
+        )
+        _add_form(V, F, accent, [(0.748, 0.292, 0.231), (0.774, 0.289, 0.228)], n=22, fold=0.042)
+        _add_form(V, F, accent, [(1.252, 0.256, 0.182, 0.008), (1.276, 0.252, 0.178, 0.008)], n=22, fold=0.042)
+        for pts in (
+            [(-0.165, 0.108, 1.402), (-0.075, 0.182, 1.280), (0.035, 0.198, 1.135), (0.155, 0.182, 0.960), (0.240, 0.092, 0.840)],
+            [(-0.165, -0.104, 1.402), (-0.072, -0.172, 1.272), (0.038, -0.192, 1.125), (0.158, -0.174, 0.955), (0.240, -0.088, 0.840)],
+        ):
+            for p0, p1 in zip(pts, pts[1:]):
+                _add_line(V, F, DARK_HIDE, p0, p1, 0.024, n=6)
+        _add_oval(V, F, METAL, -0.068, 0.194, 1.274, 0.028, 0.011, 0.028, n=8)
+        _add_oval(V, F, DARK_HIDE, -0.068, 0.201, 1.274, 0.014, 0.007, 0.014, n=6)
+        horn_pts = [
+            ((0.244, -0.128, 0.905), 0.012),
+            ((0.258, -0.062, 0.855), 0.018),
+            ((0.268, 0.010, 0.810), 0.026),
+            ((0.276, 0.082, 0.778), 0.044),
+            ((0.282, 0.118, 0.768), 0.062),
+        ]
+        for (p0, r0), (p1, r1) in zip(horn_pts, horn_pts[1:]):
+            _add_line(V, F, METAL, p0, p1, r0, r1, n=10)
+        _add_oval(V, F, DARK_HIDE, 0.283, 0.120, 0.767, 0.048, 0.014, 0.048, n=8)
+
     commit('torso')
 
     _add_oval(V, F, hair, 0.0, -0.044, 1.667, 0.094, 0.105, 0.110, n=22)
-    if girl:
+    if girl and who != 'archivista':
         for k in (-1, 1):
             _add_oval(V, F, METAL, k * 0.103, 0.014, 1.560, 0.006, 0.006, 0.006, n=6)
             _add_line(V, F, METAL, (k * 0.103, 0.014, 1.558), (k * 0.106, 0.014, 1.540), 0.0017, n=5)
@@ -1829,6 +2040,11 @@ def _generate_saga_character_parts(i):
     elif who == 'proyeccionista':
         _add_oval(V, F, hair, 0.0, -0.122, 1.610, 0.068, 0.064, 0.062, n=14)
         _add_fairground_beret(V, F, crimson_hex='a92431', shadow_hex='6d141f', gold_hex=METAL, ribbon_hex='d94854')
+    elif who == 'archivista':
+        _add_rain_hood_cowl(V, F, cloak_hex='183e52', inner_hex='0e2533', gold_hex=METAL)
+        _add_open_spectacles(V, F, frame_hex=SILVER_METAL, hi_hex='eef4fa', glint_hex='ffffff', eye_x=0.0385, eye_y=0.118, eye_z=1.609, radius=0.0198, oval_y=0.92)
+    elif who == 'pregonero':
+        _add_coastal_storm_hat(V, F, oilskin_hex='463421', shadow_hex='2d2115', band_hex='6e4822', buckle_hex=METAL)
 
     pigments = [None] * len(V)
     for face, c in F:

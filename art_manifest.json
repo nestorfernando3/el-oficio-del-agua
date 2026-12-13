@@ -274,5 +274,41 @@
     "width": 1200,
     "height": 1100,
     "bytes": 292948
+  },
+  "cap6_diluvio_aldea": {
+    "path": "assets/art/cap6_diluvio_aldea.webp",
+    "width": 640,
+    "height": 400,
+    "bytes": 90728
+  },
+  "cap6_cuarto_pergaminos": {
+    "path": "assets/art/cap6_cuarto_pergaminos.webp",
+    "width": 640,
+    "height": 400,
+    "bytes": 77064
+  },
+  "cap6_viento_final": {
+    "path": "assets/art/cap6_viento_final.webp",
+    "width": 640,
+    "height": 400,
+    "bytes": 76438
+  },
+  "cap6_lectura_manuscrito": {
+    "path": "assets/art/cap6_lectura_manuscrito.webp",
+    "width": 640,
+    "height": 400,
+    "bytes": 66556
+  },
+  "cap6_final_circulo": {
+    "path": "assets/art/cap6_final_circulo.webp",
+    "width": 960,
+    "height": 540,
+    "bytes": 146138
+  },
+  "cap6_mapa_diluvio": {
+    "path": "assets/art/cap6_mapa_diluvio.webp",
+    "width": 1200,
+    "height": 1100,
+    "bytes": 325400
   }
 }

@@ -81,6 +81,17 @@ Desde **Crónica de épocas** puedes entrar libremente a la **Época V**, en la 
 
 Con los tres oficios y el *Sello del Cinematógrafo*, acércate al **Andén del Tren Amarillo** y pulsa **E** para encender el faro y cerrar la Época V. Su avance se conserva aparte en `macondo-cronica-v1`.
 
+## Época VI · El diluvio y los pergaminos (Gran Final)
+
+Las seis épocas están disponibles en **Crónica de épocas**. En la **Época VI** regresas a la aldea bajo el gran aguacero junto a **La Archivista** y **El Pregonero**:
+
+- **Pasarela de los Diques:** gira las cuatro compuertas de madera con El Pregonero para encauzar el agua hacia el río.
+- **Mesa de los Pergaminos:** alinea los tres anillos de bronce con La Archivista enlazando los ecos de las cinco épocas anteriores.
+- **Veleta del Viento Final:** conduce con calma los cuatro pliegos al atril de cedro para abrir el cielo sobre el caserío.
+- **Santuario de los Manuscritos · El Cuarto de los Pergaminos:** entra al recinto circular y alinea el *Atril del Origen*, el *Atril de los Prodigios* y el *Atril del Retorno* con **E** para recibir el *Sello de los Pergaminos*.
+
+Con los tres oficios y el *Sello de los Pergaminos*, acércate al **Monolito del Círculo del Agua** en la plaza y pulsa **E** para contemplar el Gran Epílogo de la Saga. Su avance se conserva aparte en `macondo-cronica-v1`.
+
 ## Sonido, calidad gráfica y guardado
 
 El icono de altavoz en la esquina superior activa o silencia la banda sonora caribeña original y el paisaje sonoro espacial del río, las aves y los oficios. En el menú de pausa (**Esc**) puedes cambiar la **Calidad visual** entre **Alta** (mapeo fílmico y resplandor HDR) y **Estándar** (rendimiento ligero en equipos modestos), volver al puente o iniciar una partida nueva con confirmación.

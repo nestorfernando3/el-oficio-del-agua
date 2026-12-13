@@ -78,8 +78,8 @@ export const CHRONICLE_CHAPTERS = [
     summary:
       'Tras las lluvias interminables, el agua devuelve cada nombre en los pergaminos del cuarto secreto antes de que el viento cierre el círculo.',
     motifs: ['Diluvio caribeño', 'Cuarto de pergaminos', 'Viento final', 'Círculo completo'],
-    status: 'upcoming',
-    available: false,
+    status: 'playable',
+    available: true,
     chunkUrl: './chapters/cap-06-diluvio-y-pergaminos.json',
   },
 ]

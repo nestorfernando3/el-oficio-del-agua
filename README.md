@@ -34,9 +34,13 @@
 |---|---|---|
 | ![Estación del Tren Amarillo](docs/capturas/Cap5_Estacion.png) | ![Cabina del Cinematógrafo](docs/capturas/Cap5_Cabina.png) | ![Epílogo ferroviario](docs/capturas/Cap5_Final.png) |
 
+| Época VI · Aldea bajo el diluvio | Época VI · Cuarto de los Pergaminos | Época VI · Gran Epílogo de la Saga |
+|---|---|---|
+| ![Aldea bajo el diluvio](docs/capturas/Cap6_Diluvio.png) | ![Cuarto de los Pergaminos](docs/capturas/Cap6_Cuarto.png) | ![Gran Epílogo de la Saga](docs/capturas/Cap6_Final.png) |
+
 ## Características principales
-- **Motor WebGL 2 en Three.js** con 90 modelos GLB procedurales con oclusión ambiental en vértices (AO), 16 personajes 3D articulados, mapas PBR sin costuras, sombreado de viento en GPU, reflejos y cáusticas en el río, mapeo tonal ACES y resplandor selectivo (conmutable entre calidad **Alta** y **Estándar**).
-- **Suite ilustrada y banda sonora original:** 44 ilustraciones WebP, mapas cartográficos interactivos por época y 8 pistas caribeñas en bucle con paisaje sonoro espacial.
+- **Motor WebGL 2 en Three.js** con **99 modelos GLB** procedurales con oclusión ambiental en vértices (AO), **18 personajes 3D articulados**, mapas PBR sin costuras, sombreado de viento en GPU, reflejos y cáusticas en el río, mapeo tonal ACES y resplandor selectivo (conmutable entre calidad **Alta** y **Estándar**).
+- **Suite ilustrada y banda sonora original:** **50 ilustraciones WebP**, mapas cartográficos interactivos para cada una de las 6 épocas y **9 pistas caribeñas** en bucle con paisaje sonoro espacial.
 - **Accesibilidad y móvil:** controles táctiles adaptativos, objetivos `>= 44×44 px`, trampa de foco en diálogos, soporte para `prefers-reduced-motion` y verificación en 6 resoluciones (`320×568` hasta `1440×900`).
 - **Build Dual:** versión modular ligera (`< 2 MB` inicial + carga por capítulo) para web y archivo autónomo `Macondo.html` para uso sin conexión.
 
@@ -59,7 +63,7 @@ Consulta [ROADMAP.md](ROADMAP.md) para el seguimiento detallado de la saga de 6 
 3. **Época III — La vigilia de los nombres** (`v1.2.0`, jugable)
 4. **Época IV — El tiempo detenido y los talleres** (`v1.3.0`, jugable)
 5. **Época V — El tren amarillo y el salitre** (`v1.4.0`, jugable)
-6. **Época VI — El diluvio y los pergaminos** (en cola)
+6. **Época VI — El diluvio y los pergaminos** (`v1.5.0`, jugable · **Saga completa 6/6**)
 
 ## Compilar y verificar localmente
 Requiere Node.js 20+.

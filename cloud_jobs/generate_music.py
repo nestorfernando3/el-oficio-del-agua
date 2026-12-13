@@ -129,6 +129,17 @@ TRACKS = [
         "fallback_style": "tren",
         "target_loop_sec": 19.2,
     },
+    {
+        "id": "musica_diluvio",
+        "seed": 4621,
+        "prompt": (
+            "Sweeping silver-teal monsoon rain chime prelude blooming into a grand cyclical "
+            "Colombian Caribbean river reprise with concert harp, rosewood marimba, soaring "
+            "gaita flute and warm acoustic accordion, magical realism finale, no vocals"
+        ),
+        "fallback_style": "diluvio",
+        "target_loop_sec": 20.0,
+    },
 ]
 
 
@@ -590,6 +601,49 @@ def tuba_bajo_note(freq: float, dur: float, sr: int, vel: float = 0.36) -> np.nd
         + 0.09 * np.sin(2.0 * np.pi * (freq * 4.0) * t) * np.exp(-t * 5.5)
     )
     return (y / 1.55) * env * vel
+
+
+def monsoon_rain_bed(
+    total_dur: float,
+    sr: int,
+    vel: float = 0.065,
+    rng=None,
+) -> tuple[np.ndarray, np.ndarray]:
+    """Soft stereo Caribbean rain wash that swells during prelude/return and parts during the golden reprise."""
+    rng = rng or np.random.default_rng()
+    n = int(total_dur * sr)
+    t = np.arange(n, dtype=np.float64) / sr
+
+    cyc = (t % 20.0) / 20.0
+    contour = 0.42 + 0.58 * (0.5 + 0.5 * np.cos(2.0 * math.pi * cyc))
+
+    nl = rng.standard_normal(n)
+    nr = rng.standard_normal(n)
+    b, a = signal.butter(
+        2,
+        [clamp_norm_freq(950.0, sr), clamp_norm_freq(5200.0, sr)],
+        btype="band",
+    )
+    rl = signal.lfilter(b, a, nl) * contour * vel
+    rr = signal.lfilter(b, a, nr) * contour * vel
+
+    n_drops = int(total_dur * 5.5)
+    for _ in range(n_drops):
+        st = rng.uniform(0.05, total_dur - 0.15)
+        dn = int(0.08 * sr)
+        td = np.arange(dn, dtype=np.float64) / sr
+        f_drop = rng.uniform(1450.0, 3100.0)
+        f_inst = f_drop * (1.0 + 0.16 * (1.0 - np.exp(-td * 48.0)))
+        drop = np.sin(2.0 * np.pi * np.cumsum(f_inst) / sr) * np.exp(-td * 42.0) * (1.0 - np.exp(-td / 0.002))
+        pan = rng.uniform(-0.78, 0.78)
+        amp = rng.uniform(0.012, 0.028) * (0.55 + 0.45 * math.cos(2.0 * math.pi * ((st % 20.0) / 20.0)))
+        idx = int(st * sr)
+        end = min(n, idx + dn)
+        ang = (pan * 0.5 + 0.5) * (math.pi * 0.5)
+        rl[idx:end] += drop[: end - idx] * amp * math.cos(ang)
+        rr[idx:end] += drop[: end - idx] * amp * math.sin(ang)
+
+    return rl, rr
 
 
 def apply_chamber_reverb(L: np.ndarray, R: np.ndarray, sr: int, wet: float = 0.28, decay_s: float = 1.7) -> np.ndarray:
@@ -1138,6 +1192,104 @@ def synthesize_fallback_track(style: str, total_dur: float, sr: int, seed: int) 
                     add_note(L, R, br2, int((st + 0.01) * sr), pan=0.14)
 
         stereo = apply_chamber_reverb(L, R, sr, wet=0.24, decay_s=1.35)
+
+    elif style == "diluvio":
+        # Cap. 6 — Época VI: El diluvio y los pergaminos (Grand Finale)
+        # Sweeping rain-chime prelude blooming into a grand cyclical reprise of Macondo's river motif
+        progression = [
+            (40, [52, 59, 62, 66, 67, 71], 0.55),
+            (48, [55, 59, 62, 64, 67, 71], 0.68),
+            (43, [55, 59, 62, 66, 69, 74], 0.84),
+            (38, [50, 57, 62, 66, 69, 74], 0.90),
+            (43, [55, 59, 62, 66, 69, 74], 1.00),
+            (40, [52, 59, 62, 66, 67, 71], 0.98),
+            (48, [55, 59, 62, 64, 67, 71], 0.94),
+            (38, [50, 57, 62, 66, 69, 73], 0.72),
+        ]
+        bar_dur = 2.5
+        step = bar_dur / 8.0
+
+        rn_l, rn_r = monsoon_rain_bed(total_dur, sr, vel=0.068, rng=rng)
+        L += rn_l
+        R += rn_r
+
+        for b_idx in range(int(total_dur / bar_dur) + 1):
+            t_bar = b_idx * bar_dur
+            if t_bar >= total_dur - 0.12:
+                break
+            mod_b = b_idx % len(progression)
+            bass_m, ch, inten = progression[mod_b]
+
+            pad = warm_pad_chord(ch[:4], min(bar_dur + 0.6, total_dur - t_bar), sr, vel=0.11 + 0.08 * inten)
+            add_note(L, R, pad, int(t_bar * sr), pan=0.0)
+
+            hb = karplus_strong_nylon(midi_to_hz(bass_m), 2.7, sr, vel=0.34 + 0.10 * inten, bright=0.28, rng=rng)
+            add_note(L, R, hb, int(t_bar * sr), pan=-0.10)
+
+            arp_seq = [0, 1, 2, 3, 4, 5, 4, 2]
+            for k, ci in enumerate(arp_seq):
+                jitter = 0.0 if (b_idx == 0 and k == 0) else rng.uniform(-0.007, 0.007)
+                tn = t_bar + k * step + jitter
+                if tn < total_dur - 0.15:
+                    vel = (0.20 + 0.13 * inten) * (1.15 if k in (0, 4) else 0.92)
+                    hp = karplus_strong_nylon(
+                        midi_to_hz(ch[ci]), 2.5, sr, vel=vel, bright=0.45 + 0.22 * inten, rng=rng
+                    )
+                    add_note(L, R, hp, int(tn * sr), pan=-0.46 + 0.92 * (k / 7.0))
+
+            chime_density = (
+                [(0.12, 3, 0.21), (0.38, 5, 0.19), (0.64, 4, 0.18), (0.86, 2, 0.15)]
+                if mod_b in (0, 1, 7)
+                else [(0.25, 5, 0.15), (0.75, 4, 0.13)]
+            )
+            for frac, ci, cvel in chime_density:
+                tn_c = t_bar + bar_dur * frac
+                if tn_c < total_dur - 0.20:
+                    ic = crystalline_ice_chime(midi_to_hz(ch[ci] + 12), 2.8, sr, vel=cvel)
+                    add_note(L, R, ic, int(tn_c * sr), pan=0.46 * math.sin((b_idx + frac) * 3.1))
+
+            if mod_b in (3, 4, 5, 6):
+                acc = acoustic_accordion_chord(ch[1:5], min(bar_dur * 0.90, total_dur - t_bar), sr, vel=0.115 * inten, rng=rng)
+                add_note(L, R, acc, int((t_bar + 0.18) * sr), pan=-0.22)
+                pf = felt_piano_note(midi_to_hz(ch[0]), 2.8, sr, vel=0.22 * inten)
+                add_note(L, R, pf, int(t_bar * sr), pan=0.16)
+                if mod_b in (4, 5, 6):
+                    for k_p in (0, 4):
+                        tn_p = t_bar + k_p * step
+                        if tn_p < total_dur - 0.15:
+                            tam = soft_caribbean_perc(0.30, sr, kind="tambora", vel=0.17 if k_p == 0 else 0.11, rng=rng)
+                            add_note(L, R, tam, int(tn_p * sr), pan=0.05)
+
+        reprise_marimba = [
+            (0.625, 71, 1.15), (1.875, 74, 1.20),
+            (3.125, 76, 1.15), (4.375, 74, 1.25),
+            (5.312, 74, 0.95), (5.937, 76, 0.85), (6.562, 78, 1.15), (7.500, 74, 1.10),
+            (8.125, 71, 1.05), (8.750, 74, 0.95), (9.375, 78, 1.20),
+            (10.000, 74, 0.95), (10.625, 76, 0.85), (11.250, 78, 1.15), (11.875, 74, 0.95),
+            (12.500, 79, 1.15), (13.125, 78, 0.90), (13.750, 76, 1.00), (14.375, 74, 1.15),
+            (15.000, 76, 1.00), (15.625, 78, 0.95), (16.250, 81, 1.35), (17.000, 78, 1.10),
+            (17.812, 76, 1.15), (18.750, 74, 1.25), (19.375, 71, 1.30),
+            (20.625, 71, 1.15), (21.875, 74, 1.20),
+        ]
+        for st, m, d in reprise_marimba:
+            if st < total_dur - 0.15:
+                is_climax = (10.0 <= st <= 17.5)
+                mb = rosewood_marimba(midi_to_hz(m), d, sr, vel=0.38 if is_climax else 0.27)
+                add_note(L, R, mb, int(st * sr), pan=0.26)
+                if is_climax and m in (78, 79, 81):
+                    mb2 = rosewood_marimba(midi_to_hz(m - 4 if m in (78, 79) else m - 3), d * 0.90, sr, vel=0.21)
+                    add_note(L, R, mb2, int((st + 0.012) * sr), pan=0.12)
+
+        reprise_flute = [
+            (5.60, 76, 1.25), (6.95, 79, 1.05), (8.10, 78, 1.45),
+            (10.20, 78, 1.15), (11.45, 79, 1.05), (12.60, 83, 1.55),
+            (14.30, 81, 1.10), (15.50, 79, 1.15), (16.75, 78, 1.35),
+            (18.20, 76, 1.55),
+        ]
+        fl = gaita_flute_phrase(reprise_flute, total_dur, sr, vel=0.41, rng=rng, breath_amt=0.15)
+        add_note(L, R, fl, 0, pan=-0.10)
+
+        stereo = apply_chamber_reverb(L, R, sr, wet=0.40, decay_s=2.35)
 
     else:  # patio — ethereal nocturnal solo harp, felt piano & water bell lullaby
         chords = [

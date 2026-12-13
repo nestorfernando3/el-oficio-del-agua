@@ -248,7 +248,7 @@ export function inhabitant(scene, name, x, z, size = 1) {
   for (const k of [-1, 1]) {
     const suffix = k === -1 ? 'L' : 'R',
       hip = [k * 0.099, 0.878, 0],
-      shoulder = [k * (['viajero', 'saul', 'remero', 'melchor', 'mateo', 'coronel', 'maquinista'].includes(name) ? 0.216 : 0.196), 1.36, 0]
+      shoulder = [k * (['viajero', 'saul', 'remero', 'melchor', 'mateo', 'coronel', 'maquinista', 'pregonero'].includes(name) ? 0.216 : 0.196), 1.36, 0]
     const leg = segment(root, 'thigh' + suffix, hip)
     const arm = segment(root, 'arm' + suffix, shoulder)
     legs.push(leg)

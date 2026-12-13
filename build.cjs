@@ -133,6 +133,17 @@ function buildModularPages() {
       'maquinista',
       'proyeccionista',
     ],
+    'cap-06-diluvio-y-pergaminos': [
+      'pasarela_lluvia_tablas',
+      'mesa_pergaminos_luz',
+      'estanteria_manuscritos',
+      'veleta_viento_final',
+      'barca_refugio_diluvio',
+      'farol_tormenta_bronce',
+      'monolito_circulo_agua',
+      'archivista',
+      'pregonero',
+    ],
   }
 
   const assignedToExtra = new Set()
