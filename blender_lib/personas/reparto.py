@@ -1,8 +1,9 @@
 """Blender 3.6/4.2. Piezas en metros, +Y hacia la cara, Z vertical.
 
-Reparto articulado de 10 personajes (8 de la Época I + 2 de la Época II:
-Melchor el caminante y Candelaria la vidriera). Conserva intactos los 8
-personajes originales cuando se ejecuta directamente o desde build_personas.py.
+Reparto articulado de 12 personajes (8 de la Época I + 2 de la Época II:
+Melchor el caminante y Candelaria la vidriera + 2 de la Época III:
+Amparo la boticaria y Mateo el escribano). Conserva intactos los 10
+personajes anteriores cuando se ejecuta directamente o desde build_personas.py.
 """
 from __future__ import annotations
 
@@ -55,11 +56,14 @@ CAST = [
     # Época II — La caravana del hielo y el imán
     ('melchor', '9b6040', '203052', '192238', 'd8dce4', 'd99b38'),
     ('candelaria', '85482c', 'f7e7c4', '8d3f2b', '2d1b18', '1a7a78'),
+    # Época III — La vigilia de los nombres
+    ('amparo', '9e5c3e', 'f3e7ce', '1b4a50', '2e2629', '1f6b64'),
+    ('mateo', 'ab6847', 'f2ead8', '273444', '32221d', '2a4452'),
 ]
 cast = CAST
 CAST_IDS = tuple(row[0] for row in CAST)
 CAST_INDEX = {row[0]: idx for idx, row in enumerate(CAST)}
-FEMALE_INDICES = {1, 2, 4, 5, 7, 9}
+FEMALE_INDICES = {1, 2, 4, 5, 7, 9, 10}
 
 CAST_META = {
     'viajero': {'chapter': 'cap-01-oficio-del-agua', 'role': 'El viajero'},
@@ -72,13 +76,19 @@ CAST_META = {
     'alfarera': {'chapter': 'cap-01-oficio-del-agua', 'role': 'La alfarera'},
     'melchor': {'chapter': 'cap-02-caravana-del-hielo', 'role': 'Melchor el caminante'},
     'candelaria': {'chapter': 'cap-02-caravana-del-hielo', 'role': 'Candelaria la vidriera'},
+    'amparo': {'chapter': 'cap-03-vigilia-de-los-nombres', 'role': 'Amparo, boticaria de la vigilia'},
+    'mateo': {'chapter': 'cap-03-vigilia-de-los-nombres', 'role': 'Mateo, escribano de letreros'},
 }
 
 CREAM = 'ffedcb'
 METAL = 'e9a43f'
+BRASS_HI = 'f4c96b'
+SILVER_METAL = 'cfd7df'
 INK = '261619'
 HIDE = '6d331b'
+DARK_HIDE = '4b2414'
 LIGHT_HIDE = 'c37031'
+METALLIC_HEXES = {METAL, BRASS_HI, SILVER_METAL, 'e6b44c', 'eab043', 'e7a93c', 'dfa43e', 'd8a346'}
 
 
 def _line_basis(a, b):
@@ -170,10 +180,10 @@ def _add_line(V, F, c, a, b, r, r2=None, n=8):
     _add_grid(V, F, rings, c)
 
 
-def _add_weave(V, F, c, x, y, z, w, d, r):
-    for i in range(24):
-        a = i * pi / 12
-        b = a + pi / 12
+def _add_weave(V, F, c, x, y, z, w, d, r, segs=24):
+    for i in range(segs):
+        a = 2 * pi * i / segs
+        b = 2 * pi * (i + 1) / segs
         _add_line(
             V,
             F,
@@ -181,7 +191,7 @@ def _add_weave(V, F, c, x, y, z, w, d, r):
             (x + w * cos(a), y + d * sin(a), z),
             (x + w * cos(b), y + d * sin(b), z),
             r,
-            n=5,
+            n=4 if segs != 24 else 5,
         )
 
 
@@ -778,12 +788,699 @@ def sculpt_extended(who, hair_hex):
     return V, F
 
 
+def _add_open_spectacles(
+    V,
+    F,
+    frame_hex,
+    hi_hex,
+    glint_hex,
+    eye_x=0.039,
+    eye_y=0.119,
+    eye_z=1.608,
+    radius=0.020,
+    oval_y=1.0,
+):
+    """Open-rim spectacles framing the eyes cleanly without occluding sculpted irises or blink morph."""
+    ring_segs = 18
+    tube_segs = 6
+    tube_r = 0.0024
+    yaw_mag = 0.16
+
+    for k in (-1, 1):
+        cx, cy, cz = k * eye_x, eye_y, eye_z
+        cyw, syw = cos(yaw_mag), sin(yaw_mag)
+        u_ax = (cyw, -k * syw, 0.0)
+        n_ax = (k * syw, cyw, 0.0)
+        v_ax = (0.0, 0.0, 1.0)
+
+        def _pt(su, sv, sn):
+            return (
+                cx + su * u_ax[0] + sv * v_ax[0] + sn * n_ax[0],
+                cy + su * u_ax[1] + sv * v_ax[1] + sn * n_ax[1],
+                cz + su * u_ax[2] + sv * v_ax[2] + sn * n_ax[2],
+            )
+
+        torus_rings = []
+        for i in range(ring_segs + 1):
+            a = 2 * pi * i / ring_segs
+            ca, sa = cos(a), sin(a)
+            t_ring = []
+            for j in range(tube_segs):
+                b = 2 * pi * j / tube_segs
+                cb, sb = cos(b), sin(b)
+                rr_x = radius + tube_r * cb
+                rr_z = radius * oval_y + tube_r * cb
+                sn = tube_r * sb
+                t_ring.append(_pt(rr_x * ca, rr_z * sa, sn))
+            torus_rings.append(t_ring)
+        _add_grid(V, F, torus_rings, frame_hex, caps=False)
+
+        g0 = _pt(k * radius * 0.62, radius * oval_y * 0.68, tube_r * 0.9)
+        g1 = _pt(k * radius * 0.84, radius * oval_y * 0.42, tube_r * 0.9)
+        _add_line(V, F, glint_hex, g0, g1, 0.0014, n=5)
+
+        hinge = _pt(k * (radius + 0.0025), 0.001, 0.0)
+        _add_oval(V, F, hi_hex, hinge[0], hinge[1], hinge[2], 0.0034, 0.0034, 0.0034, n=6)
+        temple_pts = [
+            hinge,
+            (k * 0.088, 0.088, eye_z + 0.003),
+            (k * 0.106, 0.025, eye_z + 0.004),
+            (k * 0.105, -0.026, eye_z - 0.012),
+        ]
+        for p0, p1 in zip(temple_pts, temple_pts[1:]):
+            _add_line(V, F, frame_hex, p0, p1, 0.0019, n=5)
+
+    bridge_pts = [
+        (-(eye_x - radius + 0.002), eye_y + 0.004, eye_z + 0.003),
+        (-0.009, eye_y + 0.010, eye_z + 0.007),
+        (0.000, eye_y + 0.012, eye_z + 0.008),
+        (0.009, eye_y + 0.010, eye_z + 0.007),
+        (eye_x - radius + 0.002, eye_y + 0.004, eye_z + 0.003),
+    ]
+    for p0, p1 in zip(bridge_pts, bridge_pts[1:]):
+        _add_line(V, F, hi_hex, p0, p1, 0.0020, n=5)
+
+
+def _add_braided_bun_and_pin(V, F, hair_hex, silver_hex, pin_hex, bead_hex):
+    """Amparo's sculpted braided silver-streaked nape/occipital bun with apothecary hairpin."""
+    _add_oval(V, F, hair_hex, 0.0, -0.126, 1.636, 0.068, 0.052, 0.066, n=14)
+    for j in range(10):
+        a = 2 * pi * j / 10
+        col = silver_hex if j in (1, 4, 7) else hair_hex
+        _add_oval(
+            V,
+            F,
+            col,
+            0.050 * cos(a),
+            -0.132 - 0.010 * cos(2 * a),
+            1.638 + 0.048 * sin(a),
+            0.026,
+            0.026,
+            0.026,
+            n=8,
+        )
+    _add_line(V, F, pin_hex, (-0.088, -0.118, 1.610), (0.098, -0.110, 1.690), 0.0032, n=6)
+    _add_oval(V, F, bead_hex, 0.104, -0.108, 1.694, 0.011, 0.011, 0.011, n=8)
+    _add_line(V, F, pin_hex, (0.082, -0.120, 1.608), (-0.092, -0.112, 1.682), 0.0028, n=6)
+    _add_oval(V, F, pin_hex, -0.098, -0.110, 1.685, 0.008, 0.008, 0.008, n=8)
+
+
+def _add_low_artisan_cap(V, F, cap_hex, shadow_hex, brim_hex, rivet_hex):
+    """Mateo's low flat artisan newsboy/escribano cap (max Z ~ 1.79 m, width ~ 0.24 m)."""
+    n = 28
+    profile = [
+        (1.688, 0.108, 0.120, -0.004),
+        (1.706, 0.122, 0.136, -0.002),
+        (1.734, 0.128, 0.144, 0.006),
+        (1.762, 0.120, 0.136, 0.010),
+        (1.780, 0.092, 0.106, 0.008),
+        (1.788, 0.036, 0.042, 0.004),
+    ]
+    rings = []
+    for z, rx, ry, oy in profile:
+        ring = []
+        for j in range(n):
+            a = 2 * pi * j / n
+            ca, sa = cos(a), sin(a)
+            dz = 0.006 * sa
+            ring.append((rx * ca, ry * sa + oy, z + dz))
+        rings.append(ring)
+    _add_grid(V, F, rings, cap_hex, caps=True)
+
+    _add_oval(V, F, shadow_hex, 0.0, 0.004, 1.790, 0.013, 0.013, 0.005, n=8)
+    _add_form(V, F, shadow_hex, [(1.686, 0.111, 0.123, -0.003), (1.704, 0.117, 0.130, -0.002)], n=24)
+
+    v_n = 14
+    visor_rings = []
+    for z_v, rad_x, rad_y, oy in (
+        (1.690, 0.098, 0.118, 0.012),
+        (1.681, 0.104, 0.172, 0.016),
+        (1.686, 0.102, 0.170, 0.016),
+        (1.696, 0.096, 0.118, 0.012),
+    ):
+        ring = []
+        for j in range(v_n + 1):
+            a = 0.08 * pi + 0.84 * pi * (j / v_n)
+            ring.append((rad_x * cos(a), rad_y * sin(a) + oy, z_v - 0.005 * sin(a)))
+        visor_rings.append(ring)
+    v_closed = [visor_rings[0] + list(reversed(visor_rings[3])), visor_rings[1] + list(reversed(visor_rings[2]))]
+    _add_grid(V, F, v_closed, brim_hex, caps=True)
+
+    for k in (-1, 1):
+        _add_oval(V, F, rivet_hex, k * 0.114, 0.030, 1.700, 0.005, 0.005, 0.005, n=6)
+
+
+SAGA_FACE_SPECS = {
+    # who: (W, J, E, H, T, N, M, S, L, tone, iris, female, seed, flow, fringe, curl, locks_n, locks_m)
+    'amparo': (0.970, 0.96, 38.0, 9.6, 2.0, 0.96, 33.5, 6.5, 0.98, 'a76747', '6a4829', True, 41, -0.46, 66.0, 17.0, 174, 30),
+    'mateo': (1.020, 1.05, 38.5, 8.6, 1.0, 1.04, 34.0, 5.5, 0.86, 'b37352', '5f4328', False, 42, 0.48, 64.0, 15.0, 166, 30),
+}
+
+
+def sculpt_saga(who, hair_hex):
+    """High-craft sculpted facial surfaces for Saga (Época III+) cast."""
+    (
+        W,
+        J,
+        E,
+        H,
+        T,
+        N,
+        M,
+        S,
+        L,
+        tone_hex,
+        iris_hex,
+        female,
+        seed,
+        flow,
+        fringe,
+        curl,
+        locks_n,
+        locks_m,
+    ) = SAGA_FACE_SPECS[who]
+
+    skin = rgb(tone_hex)
+    iris = rgb(iris_hex)
+    hair = rgb(hair_hex)
+    brow = hair
+    liner = rgb('2a151b')
+    shadow = rgb('60232a')
+    rng = Random(seed)
+
+    V = []
+    F = []
+
+    def surface(n, m, fn, kind='Piel', reverse=False):
+        base = len(V)
+        for j in range(m + 1):
+            for k in range(n + 1):
+                x, y, z, c = fn(k / n, j / m)
+                V.append(((x / 1000.0, y / 1000.0, 1.61 + z / 1000.0), c))
+                if j and k:
+                    a = base + j * (n + 1) + k
+                    ids = (a, a - n - 1, a - n - 2, a - 1)
+                    F.append((ids[::-1] if reverse else ids, kind))
+
+    def oval(x, y, z, w, d, h, col, kind='Piel', n=12, m=6, tilt=0.0):
+        def vertex(u, v):
+            a = u * 2 * pi
+            b = (v - 0.5) * pi
+            dx = w * cos(a) * cos(b)
+            return x + dx, y + d * sin(a) * cos(b), z + h * sin(b) + dx * tilt, col
+
+        surface(n, m, vertex, kind, True)
+
+    profile = [
+        (-126, 2, 73, 70),
+        (-123, 24, 95, 42),
+        (-115, 39, 107, 7),
+        (-101, 55, 110, -26),
+        (-81, 71, 110, -60),
+        (-56, 84, 109, -87),
+        (-30, 93, 109, -109),
+        (-11, 97, 108, -121),
+        (10, 97, 106, -128),
+        (30, 96, 110, -132),
+        (60, 97, 108, -130),
+        (90, 94, 98, -118),
+        (117, 81, 78, -100),
+        (140, 58, 51, -81),
+        (152, 33, 26, -49),
+        (157, 2, -8, -12),
+    ]
+
+    @lru_cache(maxsize=4096)
+    def section(z):
+        j = next((j for j in range(len(profile) - 1) if profile[j + 1][0] >= z), len(profile) - 2)
+        t = max(0.0, min(1.0, (z - profile[j][0]) / (profile[j + 1][0] - profile[j][0])))
+        _, w, d, b = curve(profile, j + t)
+        return w * W * (1 + (J - 1) * g(z + 85, 34)), d, b
+
+    def front(x, z):
+        w, d, b = section(z)
+        r = abs(x)
+        a = min(1.0, r / w)
+        f = sqrt(max(0.0, 1.0 - a * a))
+        depth = (b + d) / 2 + (d - b) / 2 * f * (1 + 0.28 * a * a)
+        relief = -10 * g(r - E, 24) * g(z - 2, 15) + 5 * g(r - E, 31) * g(z - 23, 10)
+        relief += 9 * g(r - 53, 29) * g(z + 21, 21) + 6 * g(r, 39) * g(z + 65, 26)
+        relief += 3.5 * g(r, 24) * g(z + 101, 15) - 2.8 * g(r, 21) * g(z + 86, 7)
+        relief += 1.2 * g(r - 5, 3) * g(z + 55, 8)
+        relief += (17 if female else 21) * g(r, 12 * N) * g(z + 13, 32)
+        relief += 22 * g(r, 14 * N) * g(z + 30, 11) + 5 * g(r, 6) * g(z + 40, 5)
+        relief += 12 * g(r - 14 * N, 7 * N) * g(z + 36, 8) - 2 * g(r - 22 * N, 3) * g(z + 37, 8)
+        naso = 1.5 if who == 'amparo' else 1.0
+        relief -= naso * g(r - (23 * N - 0.43 * (z + 40)), 4) * g(z + 54, 18)
+        return depth + relief * f
+
+    def paint(x, z):
+        r = abs(x)
+        c = tint_light(
+            skin,
+            1
+            - 0.18 * g(r - E, 29) * g(z - 4, 16)
+            - 0.19 * g(r, 19) * g(z + 43, 5)
+            - 0.16 * g(r, 23) * g(z + 85, 7)
+            - 0.23 * g(r - M, 5) * g(z + 69 - S, 5)
+            - 0.14 * g(r - 86, 25)
+            - 0.15 * g(z - 80, 20),
+        )
+        blush = 0.19 if female else 0.11
+        c = mix(c, (204, 68, 65), blush * g(r - 58, 26) * g(z + 27, 16))
+        c = mix(c, (176, 56, 46), 0.14 * g(r, 17) * g(z + 34, 10))
+        c = mix(c, shadow, 0.17 * g(r - E, 25) * g(z - 11, 7))
+        if who == 'mateo':
+            c = mix(c, (52, 42, 44), 0.22 * g(z + 96, 38) * (1 - g(r, 36) * g(z + 66, 18)))
+        return c
+
+    def skull(u, v):
+        z = -126 + 283 * v
+        w, d, b = section(z)
+        a = (u - 0.5) * pi
+        x = w * sin(a)
+        return x, front(x, z), z, paint(x, z)
+
+    surface(88, 90, skull)
+
+    def back(u, v):
+        z = -126 + 283 * v
+        w, d, b = section(z)
+        a = pi * (u - 0.5)
+        return -w * sin(a), (b + d) / 2 - (d - b) / 2 * cos(a), z, tint_light(skin, 0.86)
+
+    surface(24, 80, back)
+
+    for k in (-1, 1):
+        def strip(n, m, fn, kind='Piel'):
+            surface(n, m, fn, kind, k < 0)
+
+        ex = k * W * 97
+        oval(ex, 1, -20, 18, 14, 34, tint_light(skin, 0.96))
+        oval(ex + k * 6, 11, -17, 10, 5, 22, mix(skin, shadow, 0.44))
+        oval(ex + k * 2, 15, -21, 6, 4, 13, tint_light(skin, 1.04))
+
+        def nostril(u, v):
+            x = (11 + 4.25 * cos(pi * u)) * N
+            z = -40 + (v - 0.5) * 3.35 * sin(pi * u) + 0.16 * (x / N - 11)
+            return k * x, front(x, z) + 0.8, z, mix(mix(shadow, skin, 0.25), liner, sin(pi * u) * 0.4)
+
+        surface(10, 4, nostril, reverse=k > 0)
+
+        A = 20.2 if female else 19.2
+
+        def eyelid(t):
+            f = max(0.0, 1.0 - t * t) ** 0.75
+            return T * t - 0.64 * H * f, T * t + 0.92 * H * f * (1 - 0.14 * t)
+
+        def globe(t, z):
+            x = E + A * t
+            return front(x, z) + 1.3 + max(0.0, 1.0 - t * t) * (6.4 - 0.026 * z * z)
+
+        def sclera(u, v):
+            t = 2 * u - 1
+            lo, hi = eyelid(t)
+            z = lo + (hi - lo) * v
+            c = mix(rgb('fce9d8'), rgb('a3635b'), 0.62 * abs(t) ** 4)
+            return k * (E + A * t), globe(t, z), z, tint_light(c, 1 - 0.28 * v ** 4)
+
+        strip(28, 8, sclera, 'Ojo')
+        R = H * 1.058
+
+        def disc(radius, offset, fn, dx=-1.05, dz=1.05):
+            def patch(u, v):
+                s = 2 * u - 1
+                t = (radius * s + dx) / A
+                lo, hi = eyelid(t)
+                dy = radius * sqrt(max(0.0, 1.0 - s * s))
+                z = max(lo, dz - dy) * (1 - v) + min(hi, dz + dy) * v
+                r = sqrt(s * s + ((z - dz) / radius) ** 2)
+                return k * (E + A * t), globe(t, z) + offset, z, fn(r, s, z)
+
+            strip(28 if radius > 6 else 12, 16 if radius > 6 else 6, patch, 'Ojo')
+
+        def iris_color(r, s, z):
+            c = tint_light(iris, 1.05 - 0.7 * z / R + 0.09 * cos(38 * s))
+            return mix(c, liner, max((r - 0.79) * 5, (0.6 - r) * 6))
+
+        disc(R, 0.42, iris_color)
+        disc(0.51 * R, 0.78, lambda *args: rgb('150f17'))
+        disc(1.95, 1.08, lambda *args: rgb('ffffff'), -1.05 + 3.2 * k, 3.6)
+        disc(0.8, 1.08, lambda *args: rgb('ffdfa6'), -1.05 - 3.5 * k, -3.3)
+
+        def lash(u, v):
+            t = u * 2 - 1
+            lo, hi = eyelid(t)
+            z = hi + (v - 0.22) * (1.1 + (2.65 if female else 1.65) * u) * sin(pi * u) ** 0.32
+            return k * (E + A * t), globe(t, hi) + 1.32, z, liner
+
+        strip(32, 3, lash, 'Pestaña')
+
+        def lid(u, v):
+            t = 2 * u - 1
+            lo, hi = eyelid(t)
+            z = lo - v * 4 * sin(pi * u)
+            c = mix(mix(skin, shadow, 0.53), paint(E + A * t, z), sqrt(v))
+            return k * (E + A * t), globe(t, lo) * (1 - v) + (front(E + A * t, z) + 0.24) * v + 0.65 * sin(v * pi), z, c
+
+        surface(28, 5, lid, reverse=k > 0)
+
+        def fold(u, v):
+            t = u * 1.9 - 0.93
+            x = E + A * t
+            z = eyelid(t)[1] + (3.5 + v * 1.65) * sin(pi * u) ** 0.6
+            return k * x, front(x, z) + 0.48, z, mix(paint(x, z), shadow, 0.59 * sin(pi * u))
+
+        strip(22, 2, fold)
+
+        def eyebrow(u, v):
+            x = 17.5 + 51 * u
+            z = 25 + (7 if female else 5.0) * sin(pi * (u ** 1.34)) + 1.2 * k * (1 - u) - (6 if female else 4.8) * u ** 3
+            z += (v - 0.5) * (7 if female else 9.4) * sin(pi * u) ** 0.25 * (1.24 - 0.89 * u)
+            return k * x, front(x, z) + 1.1 + 0.7 * sin(pi * v), z, mix(brow, skin, 0.28 * v + 0.22 * g(u, 0.15))
+
+        strip(24, 4, eyebrow)
+
+        if female:
+            for j in range(6):
+                t = 0.43 + 0.093 * j
+                hi = eyelid(t)[1]
+                x = E + A * t
+
+                def flick(u, v, _t=t, _hi=hi, _x=x, _j=j):
+                    return k * (_x + u * (2 + _j * 0.77)), globe(_t, _hi) + 1.4 + 2 * u, _hi + u * u * 4 + (v - 0.5) * (1 - u) * 2, liner
+
+                strip(4, 1, flick, 'Pestaña')
+
+        if who == 'amparo':
+            for j in range(2):
+                def crease(u, v, _j=j):
+                    x = E + 19 + 13 * u
+                    z = -2 - _j * 3.1 - u * (1.8 + _j * 5.0) + (v - 0.5) * 1.2
+                    return k * x, front(x, z) + 0.45, z, tint_light(paint(x, z), 1 - 0.24 * sin(pi * u))
+
+                strip(8, 1, crease)
+
+    lip = mix(skin, rgb('a1283d'), 0.54 if female else 0.22)
+
+    def mouth(t):
+        return -69 + (S + 1) * t * t + 0.72 * g(abs(t) - 0.28, 0.17) - 0.43 * g(t, 0.14) + 0.95 * t
+
+    def lips(u, v):
+        t = 2 * u - 1
+        x = M * t
+        q = 1 - t * t
+        dz = (v - 0.5) * 2
+        upper = dz > 0
+        h = (7 + 2 * g(abs(t) - 0.28, 0.19) if upper else 10) * L
+        z = mouth(t) + dz * h * q ** 0.7 * (1 if female else 0.8)
+        y = front(x, z) + 0.47 + q * (1 - abs(dz)) ** 0.7 * (4 + (5 if upper else 7) * sin(abs(dz) * pi))
+        c = tint_light(lip, 0.91 if upper else 1.10 + 0.10 * g(dz + 0.5, 0.25))
+        return x, y, z, mix(c, paint(x, z), abs(dz) ** 6)
+
+    surface(40, 12, lips)
+
+    def seam(u, v):
+        t = 2 * u - 1
+        x = t * M
+        z = mouth(t) + (v - 0.5) * 1.86 * (1 - t * t) ** 0.4
+        return x, front(x, z) + 1.1 + 5.6 * (1 - t * t), z, mix(shadow, liner, 0.38)
+
+    surface(40, 2, seam)
+
+    hatted = who == 'mateo'
+
+    def locks(u, v):
+        a = (u - 0.5) * 2 * pi
+        root = -43 + fringe * max(0.0, cos(a)) ** 0.5 + 44 * max(0.0, cos(a)) ** 0.13
+        root += 6 * sin(4 * a + seed) + 3 * cos(9 * a) + 8 * sin(2 * a) * flow
+        wave = curl * a + 0.62 * sin(5 * a) + 0.83 * sin(10 * v + seed)
+        tilt = math_asin(max(-0.99, min(0.99, (root - 26) / 158))) * (1 - v) + v * pi * 0.5
+        th = a + flow * (sin(2.3 * v) + 0.08 * sin(8 * v))
+        height = (3.3 * cos(wave) + 1.2 * sin(2 * wave) + 3 * sin(3 * a + 7 * v)) * sin(pi * (v ** 0.55))
+        thick = (1 - exp(-v * 36)) * (1 - v ** 6)
+        r = (1 + 0.17 * thick + 0.01 * height) * cos(tilt)
+        x = W * 99 * r * sin(th)
+        y = -8 + 125 * r * cos(th)
+        z = 26 + (158 + height + 6 * thick) * sin(tilt)
+        if v < 0.045:
+            f = 1 - 0.093 * max(0.0, 1 - v / 0.045)
+            x *= f
+            y *= f
+        if hatted:
+            gather = max(0.0, min(1.0, (z - 64.0) / 24.0))
+            x *= 1.0 - 0.16 * gather
+            y *= 1.0 - 0.16 * gather
+            if z > 136.0:
+                z = 136.0 + (z - 136.0) * 0.34
+        dye = 1 + 0.14 * cos(wave) + 0.06 * sin(wave * 3) + 0.07 * cos(7 * a)
+        if who == 'amparo':
+            streak = max(0.0, g(abs(a) - 1.15, 0.28) + 0.7 * g(abs(a) - 0.55, 0.14))
+            c = mix(tint_light(hair, dye), rgb('cfd4dc'), min(0.82, 0.72 * streak))
+        else:
+            c = mix(tint_light(hair, dye), (228, 172, 120), 0.11 * g(v - 0.36, 0.12) * (0.7 + 0.3 * cos(wave)))
+        return x, y, z, c
+
+    surface(locks_n, locks_m, locks, 'Tocado')
+    return V, F
+
+
+def _generate_saga_character_parts(i):
+    """Build raw geometry for all 10 articulated parts of Saga (Época III+) character `i`."""
+    who, skin, shirt, pants, hair, accent = CAST[i]
+    girl = i in FEMALE_INDICES
+    shoulder_x = 0.196 if girl else 0.216
+    parts = {}
+    V = []
+    F = []
+
+    def commit(part, pigments=None):
+        parts[part] = {
+            'verts': list(V),
+            'faces': list(F),
+            'pigments': list(pigments) if pigments is not None else None,
+        }
+        V.clear()
+        F.clear()
+
+    for k, side in ((-1, 'L'), (1, 'R')):
+        x = 0.099 * k
+        _add_form(
+            V,
+            F,
+            pants,
+            [(0.456, 0.061, 0.065), (0.502, 0.077, 0.076), (0.526, 0.074, 0.078), (0.746, 0.096, 0.109), (0.847, 0.106, 0.12), (0.937, 0.094, 0.099)],
+            x,
+            n=12,
+        )
+        commit('thigh' + side)
+
+        shin_col = skin if girl else pants
+        _add_form(
+            V,
+            F,
+            shin_col,
+            [(0.096, 0.054, 0.06), (0.14, 0.074, 0.079), (0.17, 0.078, 0.072), (0.22, 0.056, 0.059), (0.365, 0.077, 0.076, -0.012), (0.445, 0.067, 0.067), (0.514, 0.069, 0.068)],
+            x,
+            n=12,
+        )
+        _add_form(V, F, INK, [(0.004, 0.069, 0.128), (0.033, 0.078, 0.142), (0.041, 0.077, 0.139)], x, 0.055, n=12)
+        _add_form(
+            V,
+            F,
+            HIDE,
+            [(0.037, 0.076, 0.14, 0.055), (0.075, 0.078, 0.138, 0.055), (0.098, 0.068, 0.109, 0.034), (0.141, 0.065, 0.07)],
+            x,
+            n=12,
+        )
+        for a in range(2):
+            _add_line(V, F, LIGHT_HIDE, (x - 0.038, 0.114 - a * 0.018, 0.098 + a * 0.014), (x + 0.038, 0.114 - a * 0.018, 0.098 + a * 0.014), 0.004, n=5)
+        commit('shin' + side)
+
+        x = k * shoulder_x
+        _add_form(
+            V,
+            F,
+            shirt,
+            [(1.074, 0.069, 0.072), (1.11, 0.074, 0.075), (1.15, 0.067, 0.072), (1.20, 0.076, 0.081), (1.32, 0.087, 0.095), (1.377, 0.075, 0.078), (1.408, 0.051, 0.057), (1.419, 0.019, 0.022)],
+            x,
+            n=12,
+        )
+        cuff_col = accent if girl else CREAM
+        _add_form(V, F, cuff_col, [(1.069, 0.075, 0.075), (1.092, 0.081, 0.084), (1.124, 0.078, 0.080)], x, n=12)
+        commit('arm' + side)
+
+        _add_form(
+            V,
+            F,
+            skin,
+            [(0.795, 0.032, 0.038, 0.046), (0.84, 0.04, 0.043, 0.038), (0.97, 0.057, 0.06, 0.015), (1.061, 0.059, 0.061), (1.113, 0.053, 0.055)],
+            x,
+            n=12,
+        )
+        _add_oval(V, F, skin, x, 0.053, 0.761, 0.037, 0.05, 0.068, n=8)
+        for j in range(4):
+            _add_line(V, F, skin, (x, 0.02 + j * 0.021, 0.748), (x - k * 0.013, 0.032 + j * 0.019, 0.671 + abs(j - 2) * 0.012), 0.012, 0.009, n=5)
+        _add_line(V, F, skin, (x - k * 0.018, 0.081, 0.783), (x - k * 0.035, 0.111, 0.725), 0.018, 0.011, n=5)
+        if girl:
+            _add_weave(V, F, METAL, x, 0.04, 0.841, 0.042, 0.045, 0.006, segs=12)
+        commit('forearm' + side)
+
+    if girl:
+        _add_form(
+            V,
+            F,
+            pants,
+            [(0.184, 0.333, 0.258), (0.24, 0.310, 0.24), (0.38, 0.284, 0.226), (0.64, 0.244, 0.196), (0.86, 0.213, 0.154), (0.983, 0.164, 0.134)],
+            n=26,
+            fold=0.062,
+        )
+        for z, w, d in ((0.196, 0.340, 0.265), (0.268, 0.314, 0.243)):
+            _add_form(V, F, accent, [(z, w, d), (z + 0.018, w - 0.003, d - 0.003)], n=26, fold=0.062)
+    else:
+        _add_form(V, F, pants, [(0.816, 0.194, 0.126), (0.888, 0.198, 0.136), (0.955, 0.178, 0.112)], n=18)
+        _add_form(V, F, HIDE, [(0.892, 0.215, 0.152), (0.950, 0.208, 0.148)], n=20)
+
+    torso_profile = [
+        (0.888, 0.198, 0.145),
+        (0.962, 0.183, 0.137),
+        (1.015, 0.192, 0.145),
+        (1.060, 0.184, 0.138),
+        (1.135, 0.181, 0.138),
+        (1.253, 0.214, 0.153, 0.009),
+        (1.345, 0.234, 0.135),
+        (1.385, 0.222, 0.123),
+        (1.420, 0.158, 0.096),
+        (1.450, 0.079, 0.082),
+    ]
+    w_scale = 0.91 if girl else 1.0
+    _add_form(V, F, shirt, [(z, w * w_scale, d, *v) for z, w, d, *v in torso_profile], n=22, fold=0.016)
+    _add_form(V, F, skin, [(1.398, 0.075, 0.072), (1.535, 0.06, 0.068)], n=14)
+    _add_form(V, F, accent, [(1.398, 0.177, 0.117), (1.422, 0.157, 0.118), (1.440, 0.132, 0.093), (1.464, 0.100, 0.092)], n=18)
+    if girl:
+        _add_form(V, F, accent, [(0.908, 0.212, 0.162), (0.966, 0.194, 0.154), (0.990, 0.192, 0.153)], n=22)
+
+    if who == 'amparo':
+        shawl_dark = '164e54'
+        _add_back_cape(
+            V,
+            F,
+            accent,
+            [
+                (0.92, 0.244, 0.204, -0.020),
+                (1.12, 0.230, 0.182, -0.014),
+                (1.32, 0.216, 0.160, -0.008),
+                (1.41, 0.172, 0.126, -0.004),
+            ],
+            a0=1.02 * pi,
+            a1=1.98 * pi,
+            n=16,
+            thickness=0.011,
+            fold=0.030,
+        )
+        _add_back_cape(
+            V,
+            F,
+            METAL,
+            [(0.905, 0.248, 0.208, -0.021), (0.928, 0.246, 0.206, -0.020)],
+            a0=1.02 * pi,
+            a1=1.98 * pi,
+            n=16,
+            thickness=0.012,
+            fold=0.030,
+        )
+        _add_form(
+            V,
+            F,
+            shawl_dark,
+            [(1.275, 0.214, 0.169, 0.008), (1.350, 0.228, 0.150), (1.392, 0.214, 0.136), (1.425, 0.162, 0.110)],
+            n=22,
+            fold=0.016,
+        )
+        _add_oval(V, F, METAL, 0.0, 0.168, 1.352, 0.018, 0.009, 0.018, n=8)
+        for pts in (
+            [(0.145, 0.098, 1.396), (0.062, 0.166, 1.258), (-0.048, 0.174, 1.112), (-0.158, 0.142, 0.972), (-0.226, 0.036, 0.888)],
+            [(0.145, -0.088, 1.396), (0.056, -0.148, 1.252), (-0.054, -0.160, 1.106), (-0.162, -0.130, 0.968), (-0.226, -0.054, 0.888)],
+        ):
+            for p0, p1 in zip(pts, pts[1:]):
+                _add_line(V, F, HIDE, p0, p1, 0.015, n=5)
+        _add_oval(V, F, HIDE, -0.240, -0.012, 0.842, 0.064, 0.098, 0.092, n=12)
+        _add_oval(V, F, LIGHT_HIDE, -0.262, -0.010, 0.874, 0.048, 0.086, 0.050, n=10)
+        _add_oval(V, F, METAL, -0.296, -0.010, 0.858, 0.010, 0.016, 0.016, n=8)
+        for vx, vy, vz, vcol in (
+            (0.088, 0.160, 1.298, 'e59b32'),
+            (0.044, 0.175, 1.236, '28a484'),
+            (-0.002, 0.180, 1.174, '3b6cb8'),
+        ):
+            _add_line(V, F, vcol, (vx, vy, vz - 0.016), (vx, vy, vz + 0.014), 0.008, n=6)
+            _add_oval(V, F, CREAM, vx, vy, vz + 0.018, 0.006, 0.006, 0.005, n=6)
+
+    elif who == 'mateo':
+        vest_profile = [
+            (0.952, 0.202, 0.154),
+            (1.015, 0.208, 0.160),
+            (1.060, 0.202, 0.155),
+            (1.135, 0.200, 0.155),
+            (1.253, 0.230, 0.169, 0.009),
+            (1.325, 0.244, 0.154),
+            (1.360, 0.232, 0.144),
+        ]
+        _add_form(V, F, accent, vest_profile, n=22, fold=0.016)
+        _add_oval(V, F, '182034', 0.095, 0.162, 1.035, 0.026, 0.009, 0.022, n=8)
+        _add_oval(V, F, '1c2842', 0.118, 0.152, 1.012, 0.014, 0.008, 0.015, n=6)
+        _add_oval(V, F, '182034', -0.072, 0.164, 1.080, 0.016, 0.008, 0.014, n=6)
+        for z in (1.02, 1.09, 1.16, 1.23, 1.30):
+            _add_oval(V, F, METAL, 0.0, 0.178 - abs(z - 1.22) * 0.10, z, 0.008, 0.006, 0.008, n=6)
+        chain_pts = [(0.008, 0.168, 1.085), (0.048, 0.168, 1.055), (0.094, 0.160, 1.062), (0.128, 0.146, 1.088)]
+        for p0, p1 in zip(chain_pts, chain_pts[1:]):
+            _add_line(V, F, METAL, p0, p1, 0.0030, n=5)
+        _add_line(V, F, LIGHT_HIDE, (-0.098, 0.168, 1.225), (-0.118, 0.172, 1.345), 0.006, 0.004, n=5)
+        _add_oval(V, F, INK, -0.120, 0.173, 1.353, 0.006, 0.006, 0.012, n=6)
+        _add_line(V, F, CREAM, (-0.078, 0.172, 1.228), (-0.084, 0.176, 1.330), 0.010, n=6)
+        _add_oval(V, F, METAL, 0.0, 0.155, 0.922, 0.022, 0.008, 0.020, n=8)
+
+    commit('torso')
+
+    _add_oval(V, F, hair, 0.0, -0.044, 1.667, 0.094, 0.105, 0.110, n=22)
+    if girl:
+        for k in (-1, 1):
+            _add_oval(V, F, METAL, k * 0.103, 0.014, 1.560, 0.006, 0.006, 0.006, n=6)
+            _add_line(V, F, METAL, (k * 0.103, 0.014, 1.558), (k * 0.106, 0.014, 1.540), 0.0017, n=5)
+            _add_oval(V, F, METAL, k * 0.106, 0.014, 1.535, 0.008, 0.008, 0.013, n=8)
+
+    if who == 'amparo':
+        _add_braided_bun_and_pin(V, F, hair_hex=hair, silver_hex='cfd4dc', pin_hex=METAL, bead_hex='28a484')
+    elif who == 'mateo':
+        _add_low_artisan_cap(V, F, cap_hex='3c4a56', shadow_hex='27323c', brim_hex='1e262f', rivet_hex=METAL)
+        _add_open_spectacles(V, F, frame_hex=METAL, hi_hex=BRASS_HI, glint_hex='eefaff', eye_x=0.039, eye_y=0.119, eye_z=1.609, radius=0.0205, oval_y=1.0)
+
+    pigments = [None] * len(V)
+    for face, c in F:
+        col_rgb = tuple(int(c[j : j + 2], 16) for j in (0, 2, 4))
+        for idx in face:
+            pigments[idx] = col_rgb
+    F[:] = [(face, 'Tocado') for face, _ in F]
+
+    verts, faces = sculpt_saga(who, hair)
+    offset = len(V)
+    for v, c in verts:
+        V.append(v)
+        pigments.append(c)
+    for face, kind in faces:
+        F.append((tuple(offset + j for j in face), kind))
+
+    commit('head', pigments=pigments)
+    return parts
+
+
 def generate_character_parts(i):
-    """Build raw geometry for all 10 articulated parts of character index `i` (0..9).
+    """Build raw geometry for all 10 articulated parts of character index `i` (0..len(CAST)-1).
 
     Returns an ordered dict mapping part suffix (`thighL`..`head`) to:
         {"verts": [(x, y, z), ...], "faces": [(indices, mat_name), ...], "pigments": [(r, g, b), ...] | None}
     """
+    if i >= 10:
+        return _generate_saga_character_parts(i)
     who, skin, shirt, pants, hair, accent = CAST[i]
     girl = i in FEMALE_INDICES
     parts = {}
@@ -1028,13 +1725,16 @@ def generate_character_parts(i):
     return parts
 
 
-def _get_tinte_material(h, materials_cache):
-    if h not in materials_cache:
-        m = bpy.data.materials.new('Tinte_' + h)
+def _get_tinte_material(h, materials_cache, use_metallic_prefix=False):
+    cache_key = ('laton', h) if (use_metallic_prefix and h in METALLIC_HEXES) else h
+    if cache_key not in materials_cache:
+        is_metal = use_metallic_prefix and h in METALLIC_HEXES
+        prefix = 'Tinte_laton_' if is_metal else 'Tinte_'
+        m = bpy.data.materials.new(prefix + h)
         m.diffuse_color = tuple((int(h[i : i + 2], 16) / 255) ** 2.2 for i in (0, 2, 4)) + (1,)
-        m.roughness = 0.78
-        materials_cache[h] = m
-    return materials_cache[h]
+        m.roughness = 0.28 if is_metal else 0.78
+        materials_cache[cache_key] = m
+    return materials_cache[cache_key]
 
 
 def _get_head_material(name):
@@ -1088,7 +1788,7 @@ def build_character_blender(i, materials_cache=None):
             if part == 'head':
                 m.materials.append(_get_head_material(c))
             else:
-                m.materials.append(_get_tinte_material(c, materials_cache))
+                m.materials.append(_get_tinte_material(c, materials_cache, use_metallic_prefix=(i >= 10)))
         for poly, (_, c) in zip(m.polygons, F):
             poly.material_index = palette.index(c)
             poly.use_smooth = True

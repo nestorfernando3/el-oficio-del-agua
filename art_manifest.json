@@ -166,5 +166,41 @@
     "width": 1200,
     "height": 1100,
     "bytes": 281148
+  },
+  "cap3_letreros_plaza": {
+    "path": "assets/art/cap3_letreros_plaza.webp",
+    "width": 640,
+    "height": 400,
+    "bytes": 78702
+  },
+  "cap3_botica_nocturna": {
+    "path": "assets/art/cap3_botica_nocturna.webp",
+    "width": 640,
+    "height": 400,
+    "bytes": 87838
+  },
+  "cap3_pizarra_memoria": {
+    "path": "assets/art/cap3_pizarra_memoria.webp",
+    "width": 640,
+    "height": 400,
+    "bytes": 62170
+  },
+  "cap3_archivo_velas": {
+    "path": "assets/art/cap3_archivo_velas.webp",
+    "width": 640,
+    "height": 400,
+    "bytes": 79254
+  },
+  "cap3_final_vigilia": {
+    "path": "assets/art/cap3_final_vigilia.webp",
+    "width": 960,
+    "height": 540,
+    "bytes": 155052
+  },
+  "cap3_mapa_vigilia": {
+    "path": "assets/art/cap3_mapa_vigilia.webp",
+    "width": 1200,
+    "height": 1100,
+    "bytes": 277470
   }
 }

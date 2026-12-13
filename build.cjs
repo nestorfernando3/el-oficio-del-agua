@@ -99,6 +99,17 @@ function buildModularPages() {
       'melchor',
       'candelaria',
     ],
+    'cap-03-vigilia-de-los-nombres': [
+      'letrero_vigilia_arco',
+      'botica_nocturna_puesto',
+      'pizarra_nombres_plaza',
+      'farol_luna_insomnio',
+      'mesa_tintas_etiquetas',
+      'telar_memoria_bastidor',
+      'altar_olvido_reloj',
+      'amparo',
+      'mateo',
+    ],
   }
 
   const assignedToExtra = new Set()

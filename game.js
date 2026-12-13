@@ -2,6 +2,8 @@ import { geometry, inhabitant, gallery, prop, hasModel, createEnvMap, registerMo
 import { CHRONICLE_CHAPTERS, createChronicleStore, registerChapterModule, getChapterModule } from './chapters/index.js'
 import { createCap2Chapter, CAP2_SLUG } from './chapters/cap-02-caravana-del-hielo/index.js'
 import { CAP2_REPARTO } from './chapters/cap-02-caravana-del-hielo/narrativa.js'
+import { createCap3Chapter, CAP3_SLUG } from './chapters/cap-03-vigilia-de-los-nombres/index.js'
+import { CAP3_REPARTO } from './chapters/cap-03-vigilia-de-los-nombres/narrativa.js'
 import { createPostFX } from './postfx.js'
 import { createLivingWorld } from './habitantes.js'
 import { createAudio } from './audio.js'
@@ -1791,6 +1793,12 @@ const CHAPTER_CAST_EXTRAS = {
     person.lugar,
     person.epigrafe,
   ]),
+  [CAP3_SLUG]: CAP3_REPARTO.map((person) => [
+    person.id,
+    person.nombreCorto || person.nombre,
+    person.lugar,
+    person.epigrafe,
+  ]),
 }
 
 let portraits
@@ -2391,11 +2399,15 @@ function pause() {
     button(row, 'Reiniciar tramo', sail)
     button(row, practice ? 'Portada' : 'Regresar al pueblo', practice ? cover : resume)
   } else if (activeChapter?.active) {
-    button(row, 'Volver al arco de la feria', () => {
-      if (activeChapter.inEncanto) activeChapter.leaveEncanto?.()
-      activeChapter.enter?.()
-      modal()
-    })
+    button(
+      row,
+      activeChapter.slug === CAP2_SLUG ? 'Volver al arco de la feria' : 'Volver al inicio de la época',
+      () => {
+        if (activeChapter.inEncanto) activeChapter.leaveEncanto?.()
+        activeChapter.enter?.()
+        modal()
+      },
+    )
     button(row, 'Portada', cover)
     button(row, 'Crónica de épocas', openChronicle)
   } else {
@@ -2770,6 +2782,8 @@ const chapterCtx = {
 
 const cap2 = createCap2Chapter(chapterCtx)
 registerChapterModule(CAP2_SLUG, cap2)
+const cap3 = createCap3Chapter(chapterCtx)
+registerChapterModule(CAP3_SLUG, cap3)
 
 function tick(now) {
   if (firstFrameMs === null) firstFrameMs = performance.now()
@@ -2928,18 +2942,20 @@ function tick(now) {
       tx = sin(yaw),
       tz = cos(yaw)
     let slope = 0
-    for (let i = 0.35; i < dist + 0.2; i += 0.21) {
-      let x = p.x + i * tx,
-        z = p.z + i * tz
-      function clear(h) {
-        slope = max(slope, (h - 1.18) / i)
+    if (!activeChapter?.active) {
+      for (let i = 0.35; i < dist + 0.2; i += 0.21) {
+        let x = p.x + i * tx,
+          z = p.z + i * tz
+        function clear(h) {
+          slope = max(slope, (h - 1.18) / i)
+        }
+        if (houses.some(([a, b]) => abs(x - a) < 3.82 && abs(z - b) < 3.75)) clear(4.95)
+        if (abs(x) < 1.55 && abs(z) < 1.2) clear(3.48)
+        if (trees.some(([a, b]) => abs(x - a) < 0.56 && abs(z - b) < 0.56)) clear(6)
+        for (let k of [1, 4, 5])
+          if (abs(x - sites[k][0]) < 2 && abs(z - sites[k][1]) < (k === 5 ? 1.52 : 0.3))
+            clear(k === 5 ? 3.6 : 2.55)
       }
-      if (houses.some(([a, b]) => abs(x - a) < 3.82 && abs(z - b) < 3.75)) clear(4.95)
-      if (abs(x) < 1.55 && abs(z) < 1.2) clear(3.48)
-      if (trees.some(([a, b]) => abs(x - a) < 0.56 && abs(z - b) < 0.56)) clear(6)
-      for (let k of [1, 4, 5])
-        if (abs(x - sites[k][0]) < 2 && abs(z - sites[k][1]) < (k === 5 ? 1.52 : 0.3))
-          clear(k === 5 ? 3.6 : 2.55)
     }
     let angle = min(0.59, max(0, Math.atan(slope) - 0.29))
     lift += (angle - lift) * (1 - Math.exp(-dt * 10))
@@ -3158,6 +3174,7 @@ if (typeof window !== 'undefined') {
     getChronicle: () => chronicle.getState(),
     getPlayerPos: () => ({ x: p.x, y: p.y, z: p.z, yaw }),
     getCap2State: () => cap2.getState(),
+    getCap3State: () => cap3.getState(),
     getChapterState: (slug) => getChapterModule(slug)?.getState?.() || null,
     selectChapter: (slug) => enterChapter(slug),
     openChronicle,

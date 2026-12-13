@@ -48,6 +48,17 @@ Cruza el arco de faroles de la **Explanada Norte** para conocer a **Melchor** y 
 
 Cuando reúnas los tres prodigios y el *Sello del Astrolabio*, acércate al **Astrolabio de la Explanada** y pulsa **E** para contemplar el epílogo de la caravana. El cuaderno (**J**) y el mapa (**M**) se adaptan a las estaciones, estampas y reparto de la Época II, y su progreso se conserva por separado en `macondo-cronica-v1`.
 
+## Época III · La vigilia de los nombres
+
+Desde **Crónica de épocas** puedes entrar libremente en la **Época III**, donde una neblina lunar despierta al caserío y **Amparo** y **Mateo** protegen la memoria de cada oficio:
+
+- **Mesa de Tintas y Etiquetas:** rotula los objetos y oficios del pueblo con Mateo antes de que la bruma borre su nombre.
+- **Botica Nocturna:** combina las esencias ribereñas con Amparo para aclarar la vigilia.
+- **Telar de los Sonidos Dormidos:** devuelve el compás sereno de la madrugada para invocar el descanso.
+- **Archivo de las Velas · La Sala de los Letreros Vivos:** entra a la sala iluminada y alinea los tres atriles con **E** para reunir el *Sello de los Nombres*.
+
+Con los tres hitos y el *Sello de los Nombres* en tu cuaderno, acércate a la **Pizarra Mayor** de la plaza y pulsa **E** para ver regresar el alba y el sueño. Su avance se guarda aparte en `macondo-cronica-v1`.
+
 ## Sonido, calidad gráfica y guardado
 
 El icono de altavoz en la esquina superior activa o silencia la banda sonora caribeña original y el paisaje sonoro espacial del río, las aves y los oficios. En el menú de pausa (**Esc**) puedes cambiar la **Calidad visual** entre **Alta** (mapeo fílmico y resplandor HDR) y **Estándar** (rendimiento ligero en equipos modestos), volver al puente o iniciar una partida nueva con confirmación.

@@ -96,6 +96,17 @@ TRACKS = [
         "fallback_style": "caravana",
         "target_loop_sec": 19.2,
     },
+    {
+        "id": "musica_vigilia",
+        "seed": 4301,
+        "prompt": (
+            "Luminous nocturnal Colombian Caribbean insomnia atmosphere with warm rosewood "
+            "marimba ostinato, shimmering celesta bells, soft woodblocks and gentle distant "
+            "tropical crickets, magical realism, purely instrumental, no vocals"
+        ),
+        "fallback_style": "vigilia",
+        "target_loop_sec": 19.2,
+    },
 ]
 
 
@@ -117,6 +128,10 @@ def find_ffmpeg() -> str:
 
 def midi_to_hz(m: float) -> float:
     return 440.0 * (2.0 ** ((m - 69.0) / 12.0))
+
+
+def clamp_norm_freq(hz: float, sr: int, lo: float = 0.002, hi: float = 0.94) -> float:
+    return float(max(lo, min(hi, hz / (sr * 0.5))))
 
 
 def karplus_strong_nylon(freq: float, dur: float, sr: int, vel: float = 0.65, bright: float = 0.45, rng=None) -> np.ndarray:
@@ -343,6 +358,68 @@ def crystalline_ice_chime(freq: float, dur: float, sr: int, vel: float = 0.20) -
         if fh < nyq:
             y += amp * np.sin(2.0 * np.pi * fh * t) * np.exp(-t * decay)
     return y * shimmer * atk * vel
+
+
+def soft_woodblock(pitch_hz: float, dur: float, sr: int, vel: float = 0.22, rng=None) -> np.ndarray:
+    """Warm hollow nocturnal wooden block / slit-drum tap."""
+    rng = rng or np.random.default_rng()
+    n = max(1, int(dur * sr))
+    t = np.arange(n, dtype=np.float64) / sr
+    atk = 1.0 - np.exp(-t / 0.0018)
+    y = (
+        1.00 * np.sin(2.0 * np.pi * pitch_hz * t) * np.exp(-t * 26.0)
+        + 0.42 * np.sin(2.0 * np.pi * (pitch_hz * 1.56) * t) * np.exp(-t * 42.0)
+        + 0.16 * np.sin(2.0 * np.pi * (pitch_hz * 2.83) * t) * np.exp(-t * 68.0)
+    )
+    click = rng.standard_normal(n) * np.exp(-t * 140.0)
+    b, a = signal.butter(
+        2,
+        [clamp_norm_freq(500.0, sr), clamp_norm_freq(2400.0, sr)],
+        btype="band",
+    )
+    y += 0.25 * signal.lfilter(b, a, click)
+    return y * atk * vel
+
+
+def tropical_crickets_bed(
+    total_dur: float,
+    sr: int,
+    vel: float = 0.042,
+    rng=None,
+) -> tuple[np.ndarray, np.ndarray]:
+    """Gentle nocturnal Caribbean cricket chorus (soft harmonic trills panned wide)."""
+    rng = rng or np.random.default_rng()
+    n = int(total_dur * sr)
+    t = np.arange(n, dtype=np.float64) / sr
+    L = np.zeros(n, dtype=np.float64)
+    R = np.zeros(n, dtype=np.float64)
+
+    voices = [
+        (4380.0, 29.0, 0.625, 0.0, -0.58, 0.72),
+        (4860.0, 34.0, 0.4167, 1.9, 0.62, 0.65),
+        (5240.0, 26.0, 0.8333, 3.4, -0.24, 0.45),
+    ]
+    for f0, pulse_hz, burst_hz, ph, pan, gain in voices:
+        burst_wave = np.sin(2.0 * np.pi * burst_hz * t + ph)
+        burst_env = np.clip((burst_wave - 0.18) / 0.82, 0.0, 1.0) ** 1.6
+        ripple = (0.5 + 0.5 * np.sin(2.0 * np.pi * pulse_hz * t + ph * 2.1)) ** 1.4
+        carrier = (
+            0.84 * np.sin(2.0 * np.pi * f0 * t)
+            + 0.16 * np.sin(2.0 * np.pi * (f0 * 1.004) * t + 0.7)
+        )
+        sig = carrier * burst_env * ripple * gain * vel
+        ang = (pan * 0.5 + 0.5) * (math.pi * 0.5)
+        L += sig * math.cos(ang)
+        R += sig * math.sin(ang)
+
+    b, a = signal.butter(
+        2,
+        [clamp_norm_freq(3600.0, sr), clamp_norm_freq(6200.0, sr)],
+        btype="band",
+    )
+    L = signal.lfilter(b, a, L)
+    R = signal.lfilter(b, a, R)
+    return L, R
 
 
 def apply_chamber_reverb(L: np.ndarray, R: np.ndarray, sr: int, wet: float = 0.28, decay_s: float = 1.7) -> np.ndarray:
@@ -614,6 +691,88 @@ def synthesize_fallback_track(style: str, total_dur: float, sr: int, seed: int) 
                     add_note(L, R, mb2, int((st + 0.011) * sr), pan=0.14)
 
         stereo = apply_chamber_reverb(L, R, sr, wet=0.34, decay_s=2.05)
+
+    elif style == "vigilia":
+        # Cap. 3 — Época III: La vigilia de los nombres
+        # Nocturnal Caribbean marimba + celesta + gentle crickets & soft woodblocks
+        progression = [
+            (42, [54, 57, 61, 64, 68, 73], [81, 85]),
+            (38, [50, 57, 61, 64, 66, 73], [81, 88]),
+            (47, [54, 59, 61, 62, 66, 73], [83, 85]),
+            (49, [56, 61, 64, 66, 71, 76], [83, 88]),
+            (45, [52, 57, 61, 64, 68, 76], [85, 88]),
+            (42, [54, 59, 61, 64, 69, 73], [81, 86]),
+            (38, [50, 57, 61, 66, 68, 73], [80, 85]),
+            (40, [52, 56, 59, 61, 66, 71], [83, 88]),
+        ]
+        bar_dur = 2.4
+        step = bar_dur / 8.0
+
+        cr_l, cr_r = tropical_crickets_bed(total_dur, sr, vel=0.044, rng=rng)
+        L += cr_l
+        R += cr_r
+
+        for b_idx in range(int(total_dur / bar_dur) + 1):
+            t_bar = b_idx * bar_dur
+            if t_bar >= total_dur - 0.12:
+                break
+            bass_m, ch, cels = progression[b_idx % len(progression)]
+
+            pad = warm_pad_chord(ch[:4], min(bar_dur + 0.5, total_dur - t_bar), sr, vel=0.11)
+            add_note(L, R, pad, int(t_bar * sr), pan=0.0)
+            pf_root = felt_piano_note(midi_to_hz(bass_m + 12), 2.8, sr, vel=0.25)
+            add_note(L, R, pf_root, int(t_bar * sr), pan=-0.16)
+            pf_mid = felt_piano_note(midi_to_hz(ch[2]), 2.5, sr, vel=0.16)
+            add_note(L, R, pf_mid, int((t_bar + 0.04) * sr), pan=0.14)
+
+            ost_idx = [0, 2, 3, 5, 4, 2, 3, 1] if (b_idx % 2 == 0) else [0, 1, 3, 4, 5, 3, 2, 4]
+            for k, ci in enumerate(ost_idx):
+                jitter = 0.0 if (b_idx == 0 and k == 0) else rng.uniform(-0.006, 0.006)
+                tn = t_bar + k * step + jitter
+                if tn < total_dur - 0.12:
+                    vel = 0.29 if k in (0, 4) else 0.20
+                    mb = rosewood_marimba(midi_to_hz(ch[ci]), 1.15, sr, vel=vel)
+                    add_note(L, R, mb, int(tn * sr), pan=-0.38 + 0.72 * (k / 7.0))
+
+            wb_pattern = [
+                (0.30, 820.0, 0.14, 0.42),
+                (0.90, 1080.0, 0.11, -0.35),
+                (1.50, 820.0, 0.15, 0.36),
+                (2.10, 960.0, 0.10, -0.44),
+            ]
+            for off_s, hz, wvel, wpan in wb_pattern:
+                tn_w = t_bar + off_s
+                if tn_w < total_dur - 0.12:
+                    wb = soft_woodblock(hz, 0.18, sr, vel=wvel, rng=rng)
+                    add_note(L, R, wb, int(tn_w * sr), pan=wpan)
+
+            cel_slots = [(0.60, cels[0], 0.21, 0.44), (1.50, cels[1], 0.17, -0.42), (2.10, cels[0] - 5, 0.13, 0.26)]
+            for off_s, cm, cvel, cpan in cel_slots:
+                tn_c = t_bar + off_s
+                if tn_c < total_dur - 0.18:
+                    cb = celesta_water_bell(midi_to_hz(cm), 2.6, sr, vel=cvel)
+                    add_note(L, R, cb, int(tn_c * sr), pan=cpan if (b_idx % 2 == 0) else -cpan)
+
+        vigilia_mel = [
+            (0.30, 73, 1.05), (1.20, 76, 0.90), (1.80, 80, 1.10),
+            (2.70, 78, 1.15), (3.60, 76, 0.85), (4.20, 73, 1.20),
+            (5.10, 74, 1.05), (6.00, 73, 0.90), (6.60, 71, 1.25),
+            (7.50, 73, 1.10), (8.40, 76, 0.95), (9.00, 71, 1.25),
+            (9.90, 76, 1.15), (10.80, 80, 0.95), (11.40, 81, 1.25),
+            (12.30, 80, 1.05), (13.20, 76, 0.95), (13.80, 73, 1.20),
+            (14.70, 78, 1.15), (15.60, 80, 0.95), (16.20, 76, 1.20),
+            (17.10, 74, 1.05), (18.00, 73, 0.95), (18.60, 71, 1.15),
+            (19.50, 73, 1.05), (20.40, 76, 0.90), (21.00, 80, 1.10),
+        ]
+        for st, m, d in vigilia_mel:
+            if st < total_dur - 0.15:
+                mb = rosewood_marimba(midi_to_hz(m), d, sr, vel=0.35)
+                add_note(L, R, mb, int(st * sr), pan=0.22)
+                if m in (78, 80, 81):
+                    ic = crystalline_ice_chime(midi_to_hz(m + 12), 2.3, sr, vel=0.14)
+                    add_note(L, R, ic, int((st + 0.015) * sr), pan=-0.28)
+
+        stereo = apply_chamber_reverb(L, R, sr, wet=0.38, decay_s=2.20)
 
     else:  # patio — ethereal nocturnal solo harp, felt piano & water bell lullaby
         chords = [

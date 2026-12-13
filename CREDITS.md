@@ -10,6 +10,7 @@
 ## Obra original por época (`CC BY-SA 4.0`)
 - **Época I — La aldea del agua (`v1.0.0`):** 54 modelos GLB originales (incluidos 8 personajes 3D), 20 ilustraciones WebP, mapas cartográficos y 4 piezas musicales (`musica_pueblo.mp3`, `musica_encantos.mp3`, `musica_cienaga.mp3`, `musica_patio.mp3`).
 - **Época II — La caravana del hielo y el imán (`v1.1.0`):** 9 modelos GLB originales (`carpa_caravana_feria`, `cofre_hielo_cristal`, `imanes_lingotes_carro`, `lupa_solar_pedestal`, `astrolabio_esfera_armilar`, `taller_alquimista_mesa`, `farol_caravana_arco`, más el reparto `melchor` y `candelaria`), 6 ilustraciones WebP (`cap2_*`), pista musical `musica_caravana.mp3` y prosa/diálogos originales (`chapters/cap-02-caravana-del-hielo/narrativa.js`).
+- **Época III — La vigilia de los nombres (`v1.2.0`):** 9 modelos GLB originales (`altar_olvido_reloj`, `botica_nocturna_puesto`, `farol_luna_insomnio`, `letrero_vigilia_arco`, `mesa_tintas_etiquetas`, `pizarra_nombres_plaza`, `telar_memoria_bastidor`, más el reparto `amparo` y `mateo`), 6 ilustraciones WebP (`cap3_*`), pista musical `musica_vigilia.mp3` y prosa/diálogos originales (`chapters/cap-03-vigilia-de-los-nombres/narrativa.js`).
 
 ## Recursos de terceros
 - **Motor 3D:** [Three.js](https://threejs.org/) — licencia **MIT**.

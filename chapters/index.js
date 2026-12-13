@@ -39,8 +39,8 @@ export const CHRONICLE_CHAPTERS = [
     summary:
       'Cuando el sueño abandona las casas, los vecinos cuelgan letreros en cada oficio y esquina para que el olvido no borre el nombre de las cosas.',
     motifs: ['Insomnio luminoso', 'Letreros de memoria', 'Botica nocturna', 'Archivo vivo'],
-    status: 'upcoming',
-    available: false,
+    status: 'playable',
+    available: true,
     chunkUrl: './chapters/cap-03-vigilia-de-los-nombres.json',
   },
   {

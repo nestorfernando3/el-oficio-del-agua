@@ -1,4 +1,4 @@
-// Render the ten game meshes (Época I + Época II) in one 5x2 contact sheet, using the campaign's
+// Render the twelve game meshes (Épocas I–III) in one 6x2 contact sheet, using the campaign's
 // materials and per-character dynamic framing so wide/tall hats (e.g. El remero, Melchor) never clip.
 const fs = require('fs')
 const path = require('path')
@@ -20,6 +20,8 @@ const names = [
   'alfarera',
   'melchor',
   'candelaria',
+  'amparo',
+  'mateo',
 ]
 const labels = [
   'El viajero',
@@ -32,6 +34,8 @@ const labels = [
   'La alfarera',
   'Melchor',
   'Candelaria',
+  'Amparo',
+  'Mateo',
 ]
 const all = require('./empaquetar.cjs')()
 const cast = Object.fromEntries(names.map((n) => [n, all[n]]))
@@ -47,7 +51,7 @@ const code = buildSync({
     import * as T from 'three'
     import {inhabitant} from './modelos.js'
     const gl=new T.WebGLRenderer({antialias:true})
-    gl.setSize(2000,1000)
+    gl.setSize(2400,1000)
     document.body.prepend(gl.domElement)
     const scene=new T.Scene()
     const sun=new T.DirectionalLight(0xffeee2,2.24)
@@ -59,8 +63,8 @@ const code = buildSync({
     gl.setScissorTest(true)
     const people=${JSON.stringify(names)}.map(n=>inhabitant(scene,n,0,0))
     const aspect=400/500
-    const yaws=[.23,.13,-.17,-.12,.19,.12,-.11,-.14,.16,-.15]
-    const bgs=[0x1b3f41,0x173139,0x254747,0x183637,0x1f3d42,0x183637,0x254747,0x173139,0x1b2e52,0x1c4146]
+    const yaws=[.23,.13,-.17,-.12,.19,.12,-.11,-.14,.16,-.15,.14,-.16]
+    const bgs=[0x1b3f41,0x173139,0x254747,0x183637,0x1f3d42,0x173139,0x254747,0x183637,0x1b2e52,0x1c4146,0x1a2748,0x1f3d42]
     people.forEach(({root,head},i)=>{
        people.forEach((actor,j)=>actor.root.visible=i===j)
        root.rotation.y=Math.PI+yaws[i]
@@ -83,7 +87,7 @@ const code = buildSync({
        const maxSafeY=topY-halfH+0.008
        const centerY=Math.max(idealY,maxSafeY)
        cam.position.set(centerX,centerY,6)
-       const x=(i%5)*400,y=i<5?500:0
+       const x=(i%6)*400,y=i<6?500:0
        gl.setViewport(x,y,400,500)
        gl.setScissor(x,y,400,500)
        scene.background=new T.Color(bgs[i])
@@ -101,12 +105,12 @@ const code = buildSync({
     args: ['--enable-unsafe-swiftshader', '--no-sandbox'],
   })
   try {
-    const page = await b.newPage({ viewport: { width: 2000, height: 1000 } })
+    const page = await b.newPage({ viewport: { width: 2400, height: 1000 } })
     const errors = []
     page.on('pageerror', (e) => errors.push(e.message))
     await page.context().setOffline(true)
     await page.setContent(
-      `<style>body{margin:0;background:#0b2324;color:#fff2cf}canvas{display:block}main{position:absolute;inset:0;display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:1fr 1fr}div{text-align:center;display:flex;align-items:end;justify-content:center;font:32px Georgia,serif;padding-bottom:28px;background:linear-gradient(transparent 66%,#061717e6)}</style><main>${labels.map((n) => '<div>' + n + '</div>').join('')}</main>`,
+      `<style>body{margin:0;background:#0b2324;color:#fff2cf}canvas{display:block}main{position:absolute;inset:0;display:grid;grid-template-columns:repeat(6,1fr);grid-template-rows:1fr 1fr}div{text-align:center;display:flex;align-items:end;justify-content:center;font:32px Georgia,serif;padding-bottom:28px;background:linear-gradient(transparent 66%,#061717e6)}</style><main>${labels.map((n) => '<div>' + n + '</div>').join('')}</main>`,
     )
     await page.addScriptTag({ content: code })
     assert.deepEqual(errors, [])
